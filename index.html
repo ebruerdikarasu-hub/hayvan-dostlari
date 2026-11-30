@@ -910,25 +910,46 @@ async function getBillingService(){
     return await window.getDigitalGoodsService(BILLING_METHOD);
   }catch(e){ return null; }
 }
-function purchasePremium(onResult){
-  (async()=>{
+let BILLING = { service:null, details:null, reason:'', loading:null };
+function loadBilling(){
+  if(BILLING.loading) return BILLING.loading;
+  BILLING.loading = (async()=>{
     try{
-      const service = await getBillingService();
-      if(!service || !window.PaymentRequest){ onResult(null); return; }   // not in Play build
-      const details = await service.getDetails([PREMIUM_SKU]);
-      if(!details || !details.length){ onResult(false); return; }
-      const request = new PaymentRequest(
-        [{ supportedMethods: BILLING_METHOD, data: { sku: PREMIUM_SKU } }],
-        { total: { label: 'Premium', amount: { currency: 'USD', value: '0' } } }
-      );
-      const response = await request.show();
-      const token = response.details && response.details.token;
-      if(token){ await service.acknowledge(token, 'onetime'); }
+      if(!window.getDigitalGoodsService){ BILLING.reason='no-dgs'; return; }
+      BILLING.service = await window.getDigitalGoodsService(BILLING_METHOD);
+      if(!BILLING.service){ BILLING.reason='no-service'; return; }
+      const d = await BILLING.service.getDetails([PREMIUM_SKU]);
+      if(d && d.length){ BILLING.details = d[0]; BILLING.reason=''; } else { BILLING.reason='no-product'; }
+    }catch(e){ BILLING.reason = 'load: '+(e && (e.name+' '+e.message)); }
+  })().finally(()=>{ if(!BILLING.details) BILLING.loading=null; });
+  return BILLING.loading;
+}
+function premiumPriceText(){
+  try{ const p = BILLING.details && BILLING.details.price; if(!p) return '';
+    return new Intl.NumberFormat(currentLang==='tr'?'tr-TR':undefined,{style:'currency',currency:p.currency}).format(Number(p.value)); }catch(e){ return ''; }
+}
+/* Must be called directly from a tap (PaymentRequest needs a user gesture). */
+function purchasePremium(onResult){
+  if(!window.PaymentRequest || !BILLING.service){ onResult(null, BILLING.reason||'no-service'); return; }
+  if(!BILLING.details){ onResult(false, BILLING.reason||'no-product'); return; }
+  let request;
+  try{
+    request = new PaymentRequest(
+      [{ supportedMethods: BILLING_METHOD, data: { sku: PREMIUM_SKU } }],
+      { total: { label: 'Premium', amount: { currency: BILLING.details.price.currency || 'TRY', value: BILLING.details.price.value || '0' } } }
+    );
+  }catch(e){ onResult(false, 'req: '+e.name+' '+e.message); return; }
+  request.show().then(async response=>{
+    try{
+      const token = response.details && (response.details.purchaseToken || response.details.token);
+      if(token){ try{ await BILLING.service.acknowledge(token, 'onetime'); }catch(e){} }
       await response.complete('success');
-      store.premium = true;
-      onResult(true);
-    }catch(e){ onResult(false); }
-  })();
+      store.premium = true; onResult(true);
+    }catch(e){ onResult(false, 'done: '+e.name+' '+e.message); }
+  }).catch(e=>{
+    if(e && e.name==='AbortError') onResult(false, 'cancel');
+    else onResult(false, 'show: '+(e && (e.name+' '+e.message)));
+  });
 }
 /* Restores Premium after reinstall / cleared data, if the purchase exists on this Google account. */
 async function restorePremiumFromPlay(){
@@ -1512,6 +1533,32 @@ function renderParentalGate(onPass, onCancel){
   document.getElementById('gateCancel').onclick = onCancel;
 }
 
+function renderPremiumPay(returnFn){
+  const pt = premiumPriceText();
+  stage.innerHTML = `
+    <div class="screen top">
+      ${topNav()}
+      <div class="card">
+        <div style="font-size:48px;margin-bottom:8px;">👑</div>
+        <h2 style="color:#8A5A00;margin-bottom:10px;">${t('premiumScreenTitle')}</h2>
+        <p style="color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">Tek seferlik ödeme${pt?' · <b>'+pt+'</b>':''}. Abonelik yoktur.</p>
+        <button class="big-btn purple" id="payNow">💳 Google Play ile öde</button>
+        <p id="premMsg" style="color:var(--coral-dark);font-weight:700;min-height:20px;margin-top:12px;"></p>
+      </div>
+    </div>`;
+  wireBack(()=> renderPremium(returnFn));
+  const btn = document.getElementById('payNow'), msg = document.getElementById('premMsg');
+  btn.onclick = ()=>{
+    btn.disabled = true;
+    purchasePremium((ok, why)=>{
+      if(ok===true){ playApplause(); burstConfetti(24); renderPremium(returnFn); return; }
+      btn.disabled = false;
+      if(why==='cancel'){ msg.textContent = ''; return; }
+      msg.innerHTML = (ok===null ? 'Bu satın alma Play Store sürümünde etkinleşir.' : 'Satın alma tamamlanamadı, tekrar dene.')
+        + '<br><span style="font-size:12px;color:var(--ink-soft);font-weight:600;">('+escHTML(why||'?')+')</span>';
+    });
+  };
+}
 function renderPremium(returnFn){
   returnFn = returnFn || renderHub;
   stat('premium_views');
@@ -1534,24 +1581,20 @@ function renderPremium(returnFn){
     </div>`;
   wireBack(returnFn);
   const buyBtn = document.getElementById('buyPrem');
-  if(buyBtn) buyBtn.onclick = ()=>{
-    renderParentalGate(
-      ()=>{
-        renderPremium(returnFn);
-        setTimeout(()=>{
-          const b2 = document.getElementById('buyPrem');
-          if(!b2) return;
-          b2.disabled = true;
-          purchasePremium((result)=>{
-            if(result===true){ playApplause(); burstConfetti(24); renderPremium(returnFn); }
-            else if(result===false){ document.getElementById('premMsg').textContent = 'Satın alma tamamlanamadı, tekrar dene.'; b2.disabled=false; }
-            else{ document.getElementById('premMsg').textContent = 'Bu satın alma Play Store sürümünde etkinleşir.'; b2.disabled=false; }
-          });
-        }, 50);
-      },
-      ()=> renderPremium(returnFn)
-    );
-  };
+  if(buyBtn){
+    const msg = document.getElementById('premMsg');
+    loadBilling().then(()=>{
+      const pt = premiumPriceText();
+      if(pt && document.body.contains(buyBtn)) buyBtn.textContent = t('premiumOffBtn') + ' · ' + pt;
+      if(!BILLING.details && msg) msg.innerHTML = '<span style="font-size:12px;color:var(--ink-soft);font-weight:600;">Google Play ürünü şu an alınamadı. Biraz sonra tekrar dene. ('+escHTML(BILLING.reason||'?')+')</span>';
+    });
+    buyBtn.onclick = ()=>{
+      renderParentalGate(
+        ()=> renderPremiumPay(returnFn),
+        ()=> renderPremium(returnFn)
+      );
+    };
+  }
   const playBtn = document.getElementById('openPlay');
   if(playBtn) playBtn.onclick = ()=> renderParentalGate(()=>{ window.open('https://play.google.com/store/apps/details?id=com.ebruerdikarasu.hayvandostlariapp','_blank'); renderPremium(returnFn); }, ()=> renderPremium(returnFn));
   const devBtn = document.getElementById('devTogglePrem');
