@@ -351,11 +351,11 @@ const STRINGS = {
   tileBadgesDesc:{tr:'{n} / {m} rozet kazandın',en:'{n} / {m} badges earned',de:'{n} / {m} Abzeichen erhalten',nl:'{n} / {m} badges verdiend',ar:'{n} / {m} وسام مكتسب'},
 
   premiumScreenTitle:{tr:'Premium Paket',en:'Premium Package',de:'Premium-Paket',nl:'Premiumpakket',ar:'الباقة المميزة'},
-  premiumScreenBody:{tr:'Premium ile:<br>🌐 Tüm 5 dilin kilidi açılır (İngilizce, Almanca, Hollandaca, Arapça)<br>📚 Tüm 11 bölüme (yeni: İngilizce!) erişim<br>🏆 2 Kişilik Yarışma modu<br>🧩 Eşleştirme oyununda daha zorlu 8 çiftli tahtalar',
-    en:'With Premium:<br>🌐 All 5 languages unlocked (English, German, Dutch, Arabic)<br>📚 Access to all 11 sections<br>🏆 2-Player Competition mode<br>🧩 Harder 8-pair matching boards',
-    de:'Mit Premium:<br>🌐 Alle 5 Sprachen freigeschaltet<br>📚 Zugriff auf alle 11 Bereiche<br>🏆 Wettkampf für 2 Spieler<br>🧩 Schwierigere 8-Paar-Memory-Tafeln',
-    nl:'Met Premium:<br>🌐 Alle 5 talen ontgrendeld<br>📚 Toegang tot alle 11 onderdelen<br>🏆 Wedstrijdmodus voor 2 spelers<br>🧩 Moeilijkere borden met 8 paren',
-    ar:'مع النسخة المميزة:<br>🌐 فتح جميع اللغات الخمس<br>📚 الوصول لجميع الأقسام الأحد عشر<br>🏆 وضع مسابقة للاعبين<br>🧩 ألواح مطابقة أصعب بـ 8 أزواج'},
+  premiumScreenBody:{tr:'Premium ile:<br>🌐 Tüm 5 dilin kilidi açılır (İngilizce, Almanca, Hollandaca, Arapça)<br>📚 Tüm 11 bölüme (yeni: İngilizce!) erişim<br>🏆 2 Kişilik Yarışma modu<br>🧩 Eşleştirme oyununda daha zorlu 8 çiftli tahtalar<br>⏸️ Reklam molası yok',
+    en:'With Premium:<br>🌐 All 5 languages unlocked (English, German, Dutch, Arabic)<br>📚 Access to all 11 sections<br>🏆 2-Player Competition mode<br>🧩 Harder 8-pair matching boards<br>⏸️ No ad breaks',
+    de:'Mit Premium:<br>🌐 Alle 5 Sprachen freigeschaltet<br>📚 Zugriff auf alle 11 Bereiche<br>🏆 Wettkampf für 2 Spieler<br>🧩 Schwierigere 8-Paar-Memory-Tafeln<br>⏸️ Keine Werbepausen',
+    nl:'Met Premium:<br>🌐 Alle 5 talen ontgrendeld<br>📚 Toegang tot alle 11 onderdelen<br>🏆 Wedstrijdmodus voor 2 spelers<br>🧩 Moeilijkere borden met 8 paren<br>⏸️ Geen reclamepauzes',
+    ar:'مع النسخة المميزة:<br>🌐 فتح جميع اللغات الخمس<br>📚 الوصول لجميع الأقسام الأحد عشر<br>🏆 وضع مسابقة للاعبين<br>🧩 ألواح مطابقة أصعب بـ 8 أزواج<br>⏸️ بدون فواصل إعلانية'},
   premiumScreenNote:{tr:'Ücretsiz sürümde Türkçe dil ve Hayvanlar, Renkler, Sayılar bölümleri açıktır.',
     en:'The free version includes Turkish and the Animals, Colors, and Numbers sections.',
     de:'Die kostenlose Version enthält Türkisch sowie die Bereiche Tiere, Farben und Zahlen.',
@@ -833,7 +833,7 @@ const STORE_SAFE_MODE = true;
 
 /* 🧪 TEST DÖNEMİ: Premium herkese ücretsiz açık (kapalı test kullanıcıları için).
    ⚠️ Uygulama üretime (herkese açık yayına) geçmeden ÖNCE bunu false yapın! */
-const TESTER_FREE_PREMIUM = true;
+const TESTER_FREE_PREMIUM = false;
 /* Web vs Android app: the free test Premium applies ONLY inside the Play Store app (TWA).
    Web visitors (website / Meta ads) get the free sections; Premium points them to Google Play. */
 const IS_TWA = (function(){
@@ -843,7 +843,7 @@ const IS_TWA = (function(){
   }catch(e){ return (document.referrer||'').indexOf('android-app://')===0 || ('getDigitalGoodsService' in window); }
 })();
 /* ⚠️ Uygulama Google Play'de herkese açık yayına girince true yapın: web'deki Premium ekranı Play Store'a yönlendirir. */
-const PLAY_LIVE = false;
+const PLAY_LIVE = true;
 
 /* ============================================================
    CLOUD (Firebase Firestore via REST): anonymous counters + remote config
@@ -894,7 +894,11 @@ function remoteQuestion(sectionId){
 function escHTML(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 
-const FREE_SECTIONS = ['animals','colors','numbers'];
+const PREMIUM_SECTIONS = ['english','jobs','weather'];          // sadece bunlar Premium
+const FREE_SECTIONS = ['animals','colors','numbers','shapes','food','vehicles','body','planets'];
+/* Mola (reklam) sıklığı: kaç sorudan sonra. Premium kullanıcılar mola görmez. */
+const AD_EVERY = { animals:7, numbers:10 };
+const AD_EVERY_DEFAULT = 5;
 const FREE_LANGS = ['tr'];
 /* ---- Google Play Billing for Trusted Web Activity (Digital Goods API + Payment Request API) ----
    Works only inside the Play Store build (verified TWA). In a normal browser it falls back gracefully. */
@@ -985,7 +989,7 @@ const MUSIC = (function(){
   const MEL = [72,0,76,79, 81,79,76,0,  74,0,77,81, 79,77,74,0,  72,74,76,77, 79,0,81,79,  77,76,74,76, 72,0,0,0,
                76,0,79,84, 83,81,79,0,  77,0,81,84, 83,81,77,0,  79,81,79,77, 76,74,76,79, 74,0,79,0, 72,0,0,0];
   const BASS = [48,55,52,55, 53,57,50,55, 48,55,52,55, 53,55,48,48];   // one per half bar
-  let gain = null, timer = null, step = 0, nextT = 0, on = false;
+  let gain = null, timer = null, step = 0, nextT = 0, on = false, wanted = false;
   const store = {
     get(){ try{ const v = localStorage.getItem('hd_music'); return v === null ? true : v === '1'; }catch(e){ return true; } },
     set(v){ try{ localStorage.setItem('hd_music', v ? '1' : '0'); }catch(e){} }
@@ -1009,10 +1013,11 @@ const MUSIC = (function(){
   }
   function start(){
     if(!store.get() || on) return;
+    wanted = true;
     try{
       ensureAudio();
       gain = audioCtx.createGain(); gain.gain.value = 0.0001; gain.connect(audioCtx.destination);
-      gain.gain.exponentialRampToValueAtTime(0.35, audioCtx.currentTime + 1.2);
+      gain.gain.exponentialRampToValueAtTime(0.45, audioCtx.currentTime + 1.2);
       step = 0; nextT = audioCtx.currentTime + 0.1; on = true;
       timer = setInterval(schedule, 60); schedule();
     }catch(e){}
@@ -1021,12 +1026,18 @@ const MUSIC = (function(){
     on = false; if(timer){ clearInterval(timer); timer = null; }
     if(gain){ const g = gain; try{ g.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2); setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, 900); }catch(e){} gain = null; }
   }
-  function duck(down){ if(!gain) return; try{ gain.gain.setTargetAtTime(down ? 0.07 : 0.35, audioCtx.currentTime, 0.15); }catch(e){} }
-  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) stop(); });
+  function duck(down){ if(!gain) return; try{ gain.gain.setTargetAtTime(down ? 0.08 : 0.45, audioCtx.currentTime, 0.15); }catch(e){} }
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) stop(); else if(wanted && store.get()) setTimeout(start, 300); });
+  // Telefon kilitlenip açılınca ya da ses motoru uykuya geçince: ilk dokunuşta müziği geri getir
+  document.addEventListener('pointerdown', ()=>{
+    if(!wanted || !store.get()) return;
+    try{ if(audioCtx && audioCtx.state!=='running') audioCtx.resume(); }catch(e){}
+    if(!on) start();
+  }, true);
   return {
     start, stop, duck,
     get enabled(){ return store.get(); },
-    toggle(){ const v = !store.get(); store.set(v); if(v) start(); else stop(); return v; },
+    toggle(){ const v = !store.get(); store.set(v); if(v) start(); else { stop(); wanted = false; } return v; },
     resume(){ if(store.get() && !on) start(); }
   };
 })();
@@ -1631,7 +1642,11 @@ function onQuizAnswer(e){
     if(item.enAnswers) speakEnglish(correctAns.t);
   }
   setTimeout(()=>{
-    if(quiz.answered>0 && quiz.answered%10===0){ afterGame(()=> renderAdBreak(()=> renderQuizQuestion(), 'quiz')); }
+    const every = AD_EVERY[quiz.sectionId] || AD_EVERY_DEFAULT;
+    if(quiz.answered>0 && quiz.answered%every===0){
+      if(store.premium) afterGame(()=> renderQuizQuestion());
+      else afterGame(()=> renderAdBreak(()=> renderQuizQuestion(), 'quiz'));
+    }
     else{ renderQuizQuestion(); }
     showBadgeToastQueue();
   }, 2000);
