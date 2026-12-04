@@ -544,8 +544,20 @@ function buildEnglishQuestion(pair){
   return {emoji:'🔢', q:enQ('wordNum').split('{w}').join(EN_NUMBERS[i]), answers:opts, sayEn:EN_NUMBERS[i]};
 }
 /* Speak an English word with an English voice (queued after the question). */
+/* Android uygulamasında (Capacitor) sesli okuma telefonun kendi motoruyla yapılır. */
+let ttsChain = Promise.resolve(), ttsGen = 0;
+function nativeSay(text, lang, rate, pitch, flush){
+  if(flush){ ttsGen++; ttsChain = nativeCall('TextToSpeech','stop').catch(()=>{}); }
+  const g = ttsGen;
+  ttsChain = ttsChain.then(()=>{
+    if(g!==ttsGen) return;
+    MUSIC.duck(true);
+    return nativeCall('TextToSpeech','speak',{ text, lang, rate, pitch, volume:1.0, category:'ambient' }).catch(()=>{});
+  }).then(()=>{ if(g===ttsGen) MUSIC.duck(false); });
+}
 function speakEnglish(text){
   if(!store.soundOn) return;
+  if(IS_NATIVE){ if(text) nativeSay(text, 'en-US', 0.85, 1.2, false); return; }
   try{
     if(!('speechSynthesis' in window) || !text) return;
     const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=0.85; u.pitch=1.2;
@@ -838,7 +850,16 @@ const STORE_SAFE_MODE = true;
 const TESTER_FREE_PREMIUM = false;
 /* Web vs Android app: the free test Premium applies ONLY inside the Play Store app (TWA).
    Web visitors (website / Meta ads) get the free sections; Premium points them to Google Play. */
-const IS_TWA = (function(){
+/* ---- Yeni Android paketi (sürüm 16+, Capacitor): yerel satın alma, AdMob, sesli okuma ---- */
+const CAP = window.Capacitor;
+const IS_NATIVE = (function(){ try{ return !!(CAP && typeof CAP.isNativePlatform==='function' && CAP.isNativePlatform()); }catch(e){ return false; } })();
+function nativeCall(plugin, method, opts){
+  try{ return CAP.nativePromise(plugin, method, opts||{}); }catch(e){ return Promise.reject(e); }
+}
+function openExternal(url){
+  if(IS_NATIVE){ window.location.href = url; } else { window.open(url, '_blank'); }
+}
+const IS_TWA = IS_NATIVE || (function(){
   try{
     if((document.referrer||'').indexOf('android-app://com.ebruerdikarasu.hayvandostlariapp')===0) sessionStorage.setItem('hd_twa','1');
     return sessionStorage.getItem('hd_twa')==='1' || ('getDigitalGoodsService' in window);
@@ -847,7 +868,9 @@ const IS_TWA = (function(){
 /* ⚠️ Uygulama Google Play'de herkese açık yayına girince true yapın: web'deki Premium ekranı Play Store'a yönlendirir. */
 const PLAY_LIVE = true;
 /* Play uygulamasında satın alma hazır mı? Yeni paket (yeni ödeme sistemi + AdMob) yayınlanınca true yapılacak. */
-const PURCHASE_READY = false;
+const PURCHASE_READY = IS_NATIVE;   // eski paket (sürüm 15, TWA): "çok yakında"; yeni paket (16+): satın alma açık
+/* Web sitesindeki Premium yazısı: sürüm 16 Play'de yayına girince true yapın ("Google Play'den indir"). */
+const PLAY_PREMIUM_LIVE = false;
 
 /* ============================================================
    CLOUD (Firebase Firestore via REST): anonymous counters + remote config
@@ -918,6 +941,15 @@ let BILLING = { service:null, details:null, reason:'', loading:null };
 function loadBilling(){
   if(BILLING.loading) return BILLING.loading;
   BILLING.loading = (async()=>{
+    if(IS_NATIVE){
+      try{
+        const r = await nativeCall('NativePurchases','getProduct',{ productIdentifier: PREMIUM_SKU, productType: 'inapp' });
+        const pr = r && r.product;
+        if(pr){ BILLING.service = 'native'; BILLING.details = { price:{ currency: pr.currencyCode || 'TRY', value: String(pr.price||'') }, priceString: pr.priceString || '' }; BILLING.reason=''; }
+        else { BILLING.service = 'native'; BILLING.reason = 'no-product'; }
+      }catch(e){ BILLING.service = 'native'; BILLING.reason = 'load: '+((e && (e.code||e.message))||e); }
+      return;
+    }
     try{
       if(!window.getDigitalGoodsService){ BILLING.reason='no-dgs'; return; }
       BILLING.service = await window.getDigitalGoodsService(BILLING_METHOD);
@@ -929,11 +961,29 @@ function loadBilling(){
   return BILLING.loading;
 }
 function premiumPriceText(){
+  if(BILLING.details && BILLING.details.priceString) return BILLING.details.priceString;
   try{ const p = BILLING.details && BILLING.details.price; if(!p) return '';
     return new Intl.NumberFormat(currentLang==='tr'?'tr-TR':undefined,{style:'currency',currency:p.currency}).format(Number(p.value)); }catch(e){ return ''; }
 }
 /* Must be called directly from a tap (PaymentRequest needs a user gesture). */
 function purchasePremium(onResult){
+  if(IS_NATIVE){
+    if(!BILLING.details){ onResult(false, BILLING.reason||'no-product'); return; }
+    nativeCall('NativePurchases','purchaseProduct',{ productIdentifier: PREMIUM_SKU, productType: 'inapp', quantity: 1 })
+      .then(res=>{
+        const st = res && res.purchaseState;
+        if(st && String(st).toUpperCase().indexOf('PENDING')>=0 || st==='2'){ onResult(false, 'pending'); return; }
+        store.premium = true; onResult(true);
+      })
+      .catch(e=>{
+        const code = (e && (e.code || (e.data && e.data.code))) || '';
+        if(code==='USER_CANCELED' || /cancel/i.test(String(e && e.message))) onResult(false, 'cancel');
+        else if(code==='ITEM_ALREADY_OWNED'){ store.premium = true; onResult(true); }
+        else if(code==='PURCHASE_PENDING') onResult(false, 'pending');
+        else onResult(false, (code||'') + ' ' + ((e && e.message)||''));
+      });
+    return;
+  }
   if(!window.PaymentRequest || !BILLING.service){ onResult(null, BILLING.reason||'no-service'); return; }
   if(!BILLING.details){ onResult(false, BILLING.reason||'no-product'); return; }
   let request;
@@ -957,6 +1007,15 @@ function purchasePremium(onResult){
 }
 /* Restores Premium after reinstall / cleared data, if the purchase exists on this Google account. */
 async function restorePremiumFromPlay(){
+  if(IS_NATIVE){
+    try{
+      const r = await nativeCall('NativePurchases','getPurchases',{ productType: 'inapp' });
+      const list = (r && r.purchases) || [];
+      const owned = list.some(p=>p.productIdentifier===PREMIUM_SKU && (String(p.purchaseState).toUpperCase()==='PURCHASED' || String(p.purchaseState)==='1'));
+      if(owned && !store.premium){ store.premium = true; if(document.getElementById('tileSections')) renderHub(); }
+    }catch(e){}
+    return;
+  }
   try{
     const service = await getBillingService();
     if(!service) return;
@@ -1110,6 +1169,11 @@ function playDing(){
 const EMOJI_RE = /[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}\u{2022}]/gu;
 function speak(text){
   if(!store.soundOn) return;
+  if(IS_NATIVE){
+    const c = String(text||'').replace(EMOJI_RE,'').replace(/\s+/g,' ').trim();
+    if(c) nativeSay(c, LANG_META[currentLang].speech, 0.95, 1.25, true);
+    return;
+  }
   try{
     if(!('speechSynthesis' in window)) return;
     const clean = text.replace(EMOJI_RE,'').replace(/\s+/g,' ').trim();
@@ -1558,6 +1622,7 @@ function renderPremiumPay(returnFn){
       if(ok===true){ playApplause(); burstConfetti(24); renderPremium(returnFn); return; }
       btn.disabled = false;
       if(why==='cancel'){ msg.textContent = ''; return; }
+      if(why==='pending'){ msg.textContent = 'Ödemen onay bekliyor. Onaylanınca Premium otomatik açılır. ⏳'; return; }
       msg.innerHTML = (ok===null ? 'Bu satın alma Play Store sürümünde etkinleşir.' : 'Satın alma tamamlanamadı, tekrar dene.')
         + '<br><span style="font-size:12px;color:var(--ink-soft);font-weight:600;">('+escHTML(why||'?')+')</span>';
     });
@@ -1580,7 +1645,7 @@ function renderPremium(returnFn){
           : (IS_TWA
               ? (PURCHASE_READY ? `<button class="big-btn purple" id="buyPrem">${t('premiumOffBtn')}</button>`
                                 : `<div class="badge premium-badge" style="display:inline-block;font-size:16px;padding:10px 18px;">${t('premiumSoon')}</div><p style="color:var(--ink-soft);margin-top:10px;line-height:1.5;">${t('premiumSoonNote')}</p>`)
-              : `<p style="font-weight:700;color:var(--ink);line-height:1.5;margin-bottom:12px;">${(PLAY_LIVE&&PURCHASE_READY)?t('webPremiumPlay'):t('webPremiumSoon')}</p>${(PLAY_LIVE&&PURCHASE_READY)?`<button class="big-btn purple" id="openPlay">${t('webPremiumBtn')}</button>`:''}`)}
+              : `<p style="font-weight:700;color:var(--ink);line-height:1.5;margin-bottom:12px;">${(PLAY_LIVE&&PLAY_PREMIUM_LIVE)?t('webPremiumPlay'):t('webPremiumSoon')}</p>${(PLAY_LIVE&&PLAY_PREMIUM_LIVE)?`<button class="big-btn purple" id="openPlay">${t('webPremiumBtn')}</button>`:''}`)}
         ${(!STORE_SAFE_MODE && !prem) ? `<div style="margin-top:14px;"><button class="ghost-btn" id="devTogglePrem">🧪 Demo: Premium'u Aç (yalnızca test)</button></div>` : ''}
       </div>
     </div>`;
@@ -1601,7 +1666,7 @@ function renderPremium(returnFn){
     };
   }
   const playBtn = document.getElementById('openPlay');
-  if(playBtn) playBtn.onclick = ()=> renderParentalGate(()=>{ window.open('https://play.google.com/store/apps/details?id=com.ebruerdikarasu.hayvandostlariapp','_blank'); renderPremium(returnFn); }, ()=> renderPremium(returnFn));
+  if(playBtn) playBtn.onclick = ()=> renderParentalGate(()=>{ openExternal('https://play.google.com/store/apps/details?id=com.ebruerdikarasu.hayvandostlariapp'); renderPremium(returnFn); }, ()=> renderPremium(returnFn));
   const devBtn = document.getElementById('devTogglePrem');
   if(devBtn) devBtn.onclick = ()=>{ store.premium = true; playApplause(); burstConfetti(24); renderPremium(returnFn); };
 }
@@ -1724,7 +1789,40 @@ if(WEB_ADS){
     window.adsbygoogle.push({ preloadAdBreaks: 'on', sound: 'on' });
   }catch(e){ adBreak = null; }
 }
+/* ---- AdMob (yalnızca yeni Android paketi): çocuklara yönelik, kişiselleştirilmemiş, mola sonrası geçiş reklamı ---- */
+const ADMOB_INTERSTITIAL = 'ca-app-pub-2053244207558258/7513291332';
+const ADMOB_TESTING = false;          // telefonda deneme yaparken true: Google'ın deneme reklamları gösterilir
+const AD_MIN_GAP_MS = 120000;          // iki reklam arasında en az 2 dakika
+let admobReady = false, admobLoaded = false, admobLoading = false, lastAdAt = 0;
+async function initNativeAds(){
+  if(!IS_NATIVE || store.premium) return;
+  try{
+    await nativeCall('AdMob','initialize',{ tagForChildDirectedTreatment:true, tagForUnderAgeOfConsent:true, maxAdContentRating:'General', initializeForTesting: ADMOB_TESTING });
+    admobReady = true; loadNativeAd();
+  }catch(e){}
+}
+function loadNativeAd(){
+  if(!admobReady || admobLoaded || admobLoading || store.premium) return;
+  admobLoading = true;
+  nativeCall('AdMob','prepareInterstitial',{ adId: ADMOB_INTERSTITIAL, isTesting: ADMOB_TESTING, npa: true })
+    .then(()=>{ admobLoaded = true; })
+    .catch(()=>{ setTimeout(loadNativeAd, 60000); })
+    .finally(()=>{ admobLoading = false; });
+}
 function maybeShowInterstitial(onDone){
+  if(IS_NATIVE && admobReady && admobLoaded && !store.premium && (Date.now()-lastAdAt) > AD_MIN_GAP_MS){
+    let done = false, hs = [];
+    const finish = ()=>{ if(done) return; done = true; hs.forEach(h=>{ try{ h && h.remove && h.remove(); }catch(e){} });
+      MUSIC.duck(false); admobLoaded = false; lastAdAt = Date.now(); setTimeout(loadNativeAd, 1500); onDone(); };
+    try{
+      hs.push(CAP.addListener('AdMob','interstitialAdDismissed', finish));
+      hs.push(CAP.addListener('AdMob','interstitialAdFailedToShow', finish));
+    }catch(e){}
+    MUSIC.duck(true);
+    nativeCall('AdMob','showInterstitial',{}).catch(finish);
+    setTimeout(finish, 90000);   // güvenlik: oyun asla takılı kalmasın
+    return;
+  }
   if(WEB_ADS && adBreak){
     let done = false; const finish = ()=>{ if(done) return; done = true; MUSIC.duck(false); onDone(); };
     try{
@@ -1872,7 +1970,7 @@ function renderRatingSend(stars, comment, next){
       </div>
     </div></div>`;
   playApplause(); burstConfetti(16);
-  document.getElementById('ratePlay').onclick = ()=>{ window.open(PLAY_URL, '_blank'); };
+  document.getElementById('ratePlay').onclick = ()=>{ openExternal(PLAY_URL); };
   document.getElementById('rateMail').onclick = ()=>{
     const body = `${rs('mailStars')}: ${stars}/5\n\n${comment}\n`;
     window.location.href = 'mailto:'+FEEDBACK_EMAIL+'?subject='+encodeURIComponent(rs('mailSubject'))+'&body='+encodeURIComponent(body);
@@ -2266,6 +2364,7 @@ document.documentElement.lang = currentLang;
 document.documentElement.dir = LANG_META[currentLang].dir;
 if('speechSynthesis' in window){ window.speechSynthesis.onvoiceschanged = ()=>{}; }
 restorePremiumFromPlay();
+initNativeAds();
 stat('game_opens');
 /* Phone back key: go back inside the game instead of closing it */
 window.addEventListener('popstate', ()=>{
