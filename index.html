@@ -363,7 +363,7 @@ const STRINGS = {
     ar:'يتضمن الإصدار المجاني اللغة التركية وأقسام الحيوانات والألوان والأرقام.'},
   premiumOnBtn:{tr:'Premium Aktif ✅ (Kapat)',en:'Premium Active ✅ (Turn off)',de:'Premium aktiv ✅ (Ausschalten)',nl:'Premium actief ✅ (Uitzetten)',ar:'مميز نشط ✅ (إيقاف)'},
   premiumSoon:{tr:'👑 Premium çok yakında!',en:'👑 Premium coming soon!',de:'👑 Premium kommt bald!',nl:'👑 Premium komt binnenkort!',ar:'👑 بريميوم قريبًا!'},
-  premiumSoonNote:{tr:'Şimdilik 8 ücretsiz bölümle oynamaya devam et. 🐾',en:'For now, keep playing the 8 free sections. 🐾',de:'Spiel bis dahin mit den 8 kostenlosen Bereichen. 🐾',nl:'Speel tot die tijd met de 8 gratis onderdelen. 🐾',ar:'العب الآن بالأقسام الثمانية المجانية. 🐾'},
+  premiumSoonNote:{tr:'Şimdilik ücretsiz bölümlerle oynamaya devam et. 🐾',en:'For now, keep playing the free sections. 🐾',de:'Spiel bis dahin mit den kostenlosen Bereichen. 🐾',nl:'Speel tot die tijd met de gratis onderdelen. 🐾',ar:'العب الآن بالأقسام المجانية. 🐾'},
   premiumOffBtn:{tr:'👑 Premium\'a Geç',en:'👑 Upgrade to Premium',de:'👑 Premium holen',nl:'👑 Upgrade naar Premium',ar:'👑 الترقية إلى المميز'},
 
   webPremiumSoon:{tr:'📱 Tüm 11 bölüm ve 5 dil çok yakında Google Play\'deki Hayvan Dostları uygulamasında! Şimdilik ücretsiz bölümlerle oynayabilirsin.',en:'📱 All 11 sections and 5 languages are coming soon in the Animal Friends app on Google Play! For now, enjoy the free sections.',de:'📱 Alle 11 Bereiche und 5 Sprachen gibt es bald in der Tierfreunde-App auf Google Play! Bis dahin kannst du die kostenlosen Bereiche spielen.',nl:'📱 Alle 11 onderdelen en 5 talen komen binnenkort in de Dierenvrienden-app op Google Play! Speel tot die tijd de gratis onderdelen.',ar:'📱 جميع الأقسام الـ11 واللغات الخمس قريبًا في تطبيق أصدقاء الحيوانات على Google Play! العب الأقسام المجانية الآن.'},
@@ -552,7 +552,10 @@ function nativeSay(text, lang, rate, pitch, flush){
   ttsChain = ttsChain.then(()=>{
     if(g!==ttsGen) return;
     MUSIC.duck(true);
-    return nativeCall('TextToSpeech','speak',{ text, lang, rate, pitch, volume:1.0, category:'ambient' }).catch(()=>{});
+    const langs = [lang].concat(lang==='en-US' ? ['en-GB','en-AU','en'] : (lang.indexOf('-')>0 ? [lang.split('-')[0]] : []));
+    const tryLang = i => nativeCall('TextToSpeech','speak',{ text, lang: langs[i], rate, pitch, volume:1.0, category:'ambient' })
+      .catch(e=>{ if(i+1<langs.length && /unsupported|not supported|desteklen/i.test(String((e&&e.message)||e))) return tryLang(i+1); });
+    return tryLang(0);
   }).then(()=>{ if(g===ttsGen) MUSIC.duck(false); });
 }
 function speakEnglish(text){
@@ -871,6 +874,9 @@ const PLAY_LIVE = true;
 const PURCHASE_READY = IS_NATIVE;   // eski paket (sürüm 15, TWA): "çok yakında"; yeni paket (16+): satın alma açık
 /* Web sitesindeki Premium yazısı: sürüm 16 Play'de yayına girince true yapın ("Google Play'den indir"). */
 const PLAY_PREMIUM_LIVE = false;
+/* Ücretsiz bölümler: yeni Android paketi (16+) ve PLAY_PREMIUM_LIVE açılınca sadece 2 bölüm ücretsiz.
+   Eski sürüm (15) satın alamadığı için o kullanıcılarda şimdilik 8 bölüm ücretsiz kalır. */
+const FREE_SECTIONS = (IS_NATIVE || PLAY_PREMIUM_LIVE) ? ['animals','colors'] : ['animals','colors','numbers','shapes','food','vehicles','body','planets'];
 
 /* ============================================================
    CLOUD (Firebase Firestore via REST): anonymous counters + remote config
@@ -921,8 +927,7 @@ function remoteQuestion(sectionId){
 function escHTML(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 
-const PREMIUM_SECTIONS = ['english','jobs','weather'];          // sadece bunlar Premium
-const FREE_SECTIONS = ['animals','colors','numbers','shapes','food','vehicles','body','planets'];
+
 /* Mola (reklam) sıklığı: kaç sorudan sonra. Premium kullanıcılar mola görmez. */
 const AD_EVERY = { animals:7, numbers:10 };
 const AD_EVERY_DEFAULT = 5;
