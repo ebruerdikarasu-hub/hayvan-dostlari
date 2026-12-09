@@ -151,6 +151,8 @@ html[dir="rtl"] .question-text{font-family:'Noto Sans Arabic',sans-serif;}
   transition:transform .08s,box-shadow .08s,background .2s,border-color .2s;}
 html[dir="rtl"] .answer-btn{text-align:right;font-family:'Noto Sans Arabic',sans-serif;}
 .answer-btn .oe{font-size:26px;flex-shrink:0;}
+.answer-btn.emoji-only{justify-content:center;}
+.answer-btn.emoji-only .oe{font-size:44px;line-height:1.1;}
 .answer-btn:active:not(.locked){transform:translateY(4px);box-shadow:0 1px 0 #EAD9B8;}
 .answer-btn.correct{background:#DFF4E1;border-color:var(--grass);box-shadow:0 5px 0 var(--grass-dark);}
 .answer-btn.wrong{background:#FFE6E1;border-color:var(--coral);box-shadow:0 5px 0 var(--coral-dark);}
@@ -203,6 +205,51 @@ html[dir="rtl"] .answer-btn{text-align:right;font-family:'Noto Sans Arabic',sans
 .match-card.flipped{background:var(--white);border:3px solid var(--grass);box-shadow:0 5px 0 #EAD9B8;}
 .match-card.matched{background:#DFF4E1;border:3px solid var(--grass);box-shadow:none;opacity:.75;}
 .match-card:active{transform:scale(.94);}
+.mset-h{font-family:'Baloo 2',sans-serif;font-weight:700;color:var(--ink-soft);margin:10px 0 8px;font-size:15px;}
+.mset-modes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:480px;margin:0 auto;}
+.mset-mode{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;color:var(--ink);background:var(--cream);border:3px solid transparent;border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 0 #EAD9B8;cursor:pointer;}
+.mset-mode .mi{font-size:22px;white-space:nowrap;}
+.mset-mode.on{border-color:var(--grass);background:#E9F7EA;}
+.mset-levels{display:flex;flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;}
+.mset-modes{width:100%;}
+.mset-level{width:100%;}
+.mset-level{font-family:'Baloo 2',sans-serif;font-weight:700;color:var(--ink);background:var(--white);border:none;border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;text-align:left;box-shadow:0 5px 0 #EAD9B8;cursor:pointer;}
+.mset-level .li{grid-row:span 2;font-size:30px;align-self:center;}
+.mset-level .ln{font-size:17px;}
+.mset-level .lb{font-size:13px;color:var(--ink-soft);}
+html[dir="rtl"] .mset-level{text-align:right;}
+.match-card .mf-t{font-family:'Baloo 2',sans-serif;font-size:15px;font-weight:700;line-height:1.1;text-align:center;padding:4px;word-break:break-word;color:var(--ink);}
+.match-card .mf-n{font-family:'Baloo 2',sans-serif;font-size:34px;font-weight:800;color:var(--ink);}
+.match-card .mf-m{font-size:13px;line-height:1.15;text-align:center;padding:3px;word-break:break-all;}
+.match-stars{font-size:34px;letter-spacing:4px;margin:4px 0 6px;}
+.etap-map{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%;max-width:420px;margin:0 auto;}
+.etap-node{aspect-ratio:1/1;border:none;border-radius:50%;background:var(--white);box-shadow:0 5px 0 #EAD9B8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-weight:800;color:var(--ink);cursor:pointer;padding:0;}
+.etap-node .en{font-size:20px;line-height:1;}
+.etap-node .es{font-size:9px;line-height:1;min-height:10px;letter-spacing:-1px;}
+.etap-node.done{background:#DFF4E1;}
+.etap-node.cur{background:#FFE08A;box-shadow:0 5px 0 #E0B73C;animation:etapPulse 1.2s ease-in-out infinite;}
+.etap-node.locked{opacity:.45;cursor:default;}
+@keyframes etapPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.etap-bar{height:8px;background:#F1E6CF;border-radius:99px;overflow:hidden;max-width:480px;margin:-4px auto 10px;}
+.etap-bar i{display:block;height:100%;background:var(--grass);border-radius:99px;transition:width .4s;}
+.pz-board{display:grid;gap:0;margin:8px auto 0;border-radius:18px;overflow:hidden;box-shadow:0 8px 0 #EAD9B8;background:#fff;}
+.pz-piece{position:relative;overflow:hidden;cursor:pointer;outline:1px solid rgba(255,255,255,.9);}
+.pz-piece.sel{outline:4px solid #FFB020;z-index:2;}
+.pz-piece.ok::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px rgba(95,184,107,.55);}
+.pz-pic{position:relative;overflow:hidden;}
+.pz-peek{display:flex;justify-content:center;margin:0 auto 6px;}
+.pz-peek-in{overflow:hidden;border-radius:14px;box-shadow:0 4px 0 #EAD9B8;border:3px solid #fff;}
+.pz-piece.ok{cursor:default;}
+.pz-done{display:flex;justify-content:center;}
+.pz-done .pz-pic{border-radius:18px;transform:scale(.8);margin:-30px 0;}
+.sticker-pop{font-size:64px;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both;}
+.alb{display:flex;flex-direction:column;gap:10px;width:100%;max-width:480px;margin:0 auto;}
+.alb-row{background:var(--white);border-radius:18px;padding:10px 12px;box-shadow:0 4px 0 #EAD9B8;}
+.alb-h{font-family:'Baloo 2',sans-serif;font-weight:800;color:var(--ink);display:flex;justify-content:space-between;margin-bottom:6px;}
+.alb-h span{color:var(--ink-soft);font-size:13px;}
+.alb-grid{display:flex;flex-wrap:wrap;gap:6px;}
+.alb-s{font-size:28px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#FFF7E6;border-radius:12px;}
+.alb-s.empty{font-size:16px;opacity:.4;}
 .match-stats{display:flex;gap:14px;justify-content:center;margin-bottom:14px;}
 .match-stats .stat{font-family:'Baloo 2',sans-serif;font-weight:700;color:var(--ink-soft);font-size:14px;}
 .match-toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--grass-dark);color:#fff;
@@ -602,8 +649,8 @@ const MATCH_DATA = {
   shapes:[["🔺",{tr:"Üçgen",en:"Triangle",de:"Dreieck",nl:"Driehoek",ar:"مثلث"}],["⬜",{tr:"Kare",en:"Square",de:"Quadrat",nl:"Vierkant",ar:"مربع"}],
     ["⭕",{tr:"Daire",en:"Circle",de:"Kreis",nl:"Cirkel",ar:"دائرة"}],["⭐",{tr:"Yıldız",en:"Star",de:"Stern",nl:"Ster",ar:"نجمة"}],
     ["❤️",{tr:"Kalp",en:"Heart",de:"Herz",nl:"Hart",ar:"قلب"}],["🔷",{tr:"Elmas",en:"Diamond",de:"Diamant",nl:"Diamant",ar:"ماس"}],
-    ["⬛",{tr:"Dikdörtgen",en:"Rectangle",de:"Rechteck",nl:"Rechthoek",ar:"مستطيل"}],["🔶",{tr:"Altıgen",en:"Hexagon",de:"Sechseck",nl:"Zeshoek",ar:"سداسي"}],
-    ["🟥",{tr:"Oval",en:"Oval",de:"Oval",nl:"Ovaal",ar:"بيضاوي"}],["📐",{tr:"Yamuk",en:"Trapezoid",de:"Trapez",nl:"Trapezium",ar:"شبه منحرف"}]],
+    ["⬛",{tr:"Dikdörtgen",en:"Rectangle",de:"Rechteck",nl:"Rechthoek",ar:"مستطيل"}],["🛑",{tr:"Sekizgen",en:"Octagon",de:"Achteck",nl:"Achthoek",ar:"مثمّن"}],
+    ["🥚",{tr:"Oval",en:"Oval",de:"Oval",nl:"Ovaal",ar:"بيضاوي"}],["🌙",{tr:"Hilal",en:"Crescent",de:"Halbmond",nl:"Halve maan",ar:"هلال"}]],
   food:[["🍎",{tr:"Elma",en:"Apple",de:"Apfel",nl:"Appel",ar:"تفاحة"}],["🍌",{tr:"Muz",en:"Banana",de:"Banane",nl:"Banaan",ar:"موزة"}],
     ["🥕",{tr:"Havuç",en:"Carrot",de:"Karotte",nl:"Wortel",ar:"جزرة"}],["🍉",{tr:"Karpuz",en:"Watermelon",de:"Wassermelone",nl:"Watermeloen",ar:"بطيخ"}],
     ["🍅",{tr:"Domates",en:"Tomato",de:"Tomate",nl:"Tomaat",ar:"طماطم"}],["🥦",{tr:"Brokoli",en:"Broccoli",de:"Brokkoli",nl:"Broccoli",ar:"بروكلي"}],
@@ -627,6 +674,31 @@ const MATCH_DATA = {
 };
 MATCH_DATA.english = [0,1,4,8,10,11,18,19,25,26,33,35].map(i=>{ const [e,w]=EN_WORDS[i]; return [e,{tr:w,en:w,de:w,nl:w,ar:w}]; });
 function getMatchItems(sectionId, lang){ return MATCH_DATA[sectionId].map(([e,n])=>[e, n[lang]||n.en]); }
+/* Daha çok resim: hafıza oyunu ve sorular için bölümlere ek öğeler */
+(function(){
+  const X = {
+    animals:[["🐴",{tr:"At",en:"Horse",de:"Pferd",nl:"Paard",ar:"حصان"}],["🐄",{tr:"İnek",en:"Cow",de:"Kuh",nl:"Koe",ar:"بقرة"}],
+      ["🐑",{tr:"Koyun",en:"Sheep",de:"Schaf",nl:"Schaap",ar:"خروف"}],["🐔",{tr:"Tavuk",en:"Chicken",de:"Huhn",nl:"Kip",ar:"دجاجة"}],
+      ["🐸",{tr:"Kurbağa",en:"Frog",de:"Frosch",nl:"Kikker",ar:"ضفدع"}],["🐧",{tr:"Penguen",en:"Penguin",de:"Pinguin",nl:"Pinguïn",ar:"بطريق"}],
+      ["🐬",{tr:"Yunus",en:"Dolphin",de:"Delfin",nl:"Dolfijn",ar:"دلفين"}],["🦊",{tr:"Tilki",en:"Fox",de:"Fuchs",nl:"Vos",ar:"ثعلب"}]],
+    planets:[["🌌",{tr:"Samanyolu",en:"Milky Way",de:"Milchstraße",nl:"Melkweg",ar:"درب التبانة"}],["🔭",{tr:"Teleskop",en:"Telescope",de:"Teleskop",nl:"Telescoop",ar:"تلسكوب"}]],
+    jobs:[["👩‍🔬",{tr:"Bilim İnsanı",en:"Scientist",de:"Forscherin",nl:"Wetenschapper",ar:"عالمة"}],["👨‍🔧",{tr:"Tamirci",en:"Mechanic",de:"Mechaniker",nl:"Monteur",ar:"ميكانيكي"}],
+      ["👩‍🎤",{tr:"Şarkıcı",en:"Singer",de:"Sängerin",nl:"Zangeres",ar:"مغنية"}],["👩‍💻",{tr:"Yazılımcı",en:"Programmer",de:"Programmiererin",nl:"Programmeur",ar:"مبرمجة"}]],
+    food:[["🍊",{tr:"Portakal",en:"Orange",de:"Orange",nl:"Sinaasappel",ar:"برتقال"}],["🍋",{tr:"Limon",en:"Lemon",de:"Zitrone",nl:"Citroen",ar:"ليمون"}],
+      ["🍐",{tr:"Armut",en:"Pear",de:"Birne",nl:"Peer",ar:"كمثرى"}],["🍒",{tr:"Kiraz",en:"Cherry",de:"Kirsche",nl:"Kers",ar:"كرز"}],
+      ["🌽",{tr:"Mısır",en:"Corn",de:"Mais",nl:"Maïs",ar:"ذرة"}],["🥔",{tr:"Patates",en:"Potato",de:"Kartoffel",nl:"Aardappel",ar:"بطاطس"}],
+      ["🍆",{tr:"Patlıcan",en:"Eggplant",de:"Aubergine",nl:"Aubergine",ar:"باذنجان"}],["🥒",{tr:"Salatalık",en:"Cucumber",de:"Gurke",nl:"Komkommer",ar:"خيار"}]],
+    vehicles:[["🚑",{tr:"Ambulans",en:"Ambulance",de:"Krankenwagen",nl:"Ambulance",ar:"سيارة إسعاف"}],["🚕",{tr:"Taksi",en:"Taxi",de:"Taxi",nl:"Taxi",ar:"سيارة أجرة"}],
+      ["🚜",{tr:"Traktör",en:"Tractor",de:"Traktor",nl:"Tractor",ar:"جرار"}],["🛴",{tr:"Scooter",en:"Scooter",de:"Roller",nl:"Step",ar:"سكوتر"}],
+      ["🚓",{tr:"Polis Arabası",en:"Police Car",de:"Polizeiauto",nl:"Politieauto",ar:"سيارة شرطة"}],["⛵",{tr:"Yelkenli",en:"Sailboat",de:"Segelboot",nl:"Zeilboot",ar:"قارب شراعي"}]],
+    weather:[["⚡",{tr:"Şimşek",en:"Lightning",de:"Blitz",nl:"Bliksem",ar:"برق"}],["⛄",{tr:"Kış",en:"Winter",de:"Winter",nl:"Winter",ar:"شتاء"}],
+      ["🌪️",{tr:"Hortum",en:"Tornado",de:"Tornado",nl:"Tornado",ar:"إعصار"}]],
+    body:[["👅",{tr:"Dil",en:"Tongue",de:"Zunge",nl:"Tong",ar:"لسان"}],["💪",{tr:"Kol",en:"Arm",de:"Arm",nl:"Arm",ar:"ذراع"}],
+      ["🦵",{tr:"Bacak",en:"Leg",de:"Bein",nl:"Been",ar:"ساق"}],["🦴",{tr:"Kemik",en:"Bone",de:"Knochen",nl:"Bot",ar:"عظم"}]]
+  };
+  Object.keys(X).forEach(k=>{ const have = new Set(MATCH_DATA[k].map(x=>x[0])); X[k].forEach(it=>{ if(!have.has(it[0])) MATCH_DATA[k].push(it); }); });
+})();
+
 
 const TEMPLATE_Q = {
   jobs:{tr:"Bu meslek nedir?",en:"What job is this?",de:"Welcher Beruf ist das?",nl:"Welk beroep is dit?",ar:"ما هذه المهنة؟"},
@@ -929,8 +1001,8 @@ function escHTML(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 
 
 /* Mola (reklam) sıklığı: kaç sorudan sonra. Premium kullanıcılar mola görmez. */
-const AD_EVERY = { animals:7, numbers:10 };
-const AD_EVERY_DEFAULT = 5;
+const AD_EVERY = {};
+const AD_EVERY_DEFAULT = 10;   // etaplarda reklam her 10 soruda bir, etap sonunda
 const FREE_LANGS = ['tr'];
 /* ---- Google Play Billing for Trusted Web Activity (Digital Goods API + Payment Request API) ----
    Works only inside the Play Store build (verified TWA). In a normal browser it falls back gracefully. */
@@ -1293,46 +1365,348 @@ function buildTemplatedQuestion(sectionId, idx){
   ]);
   return {emoji:correct[0], q:TEMPLATE_Q[sectionId][currentLang], answers:opts};
 }
+/* ============================================================
+   SORU BANKASI v2 — daha çok soru çeşidi + tekrar etmeyen sıra
+   - Her bölüm için tüm olası sorular "spec" listesi olarak üretilir (sabit anahtarlı).
+   - Görülen sorular cihazda (localStorage) bölüm bölüm saklanır; uygulama her açıldığında
+     önce HİÇ görülmemiş sorular gelir. Hepsi bitince liste sıfırlanır (son birkaç soru hariç).
+   - Ek el yazımı sorular TR + EN; diğer dillerde otomatik soru tipleri kullanılır.
+============================================================ */
+const FIND_Q = {tr:"Hangisi {x}?",en:"Which one is {x}?",de:"Welches Bild zeigt: {x}?",nl:"Welk plaatje is {x}?",ar:"أيّ صورة هي {x}؟"};
+const ODD_Q  = {tr:"Hangisi diğerlerinden farklı?",en:"Which one doesn't belong?",de:"Was passt nicht dazu?",nl:"Welke hoort er niet bij?",ar:"أيّها لا ينتمي إلى المجموعة؟"};
+const BIG_Q  = {tr:"Hangisi daha büyük?",en:"Which number is bigger?",de:"Welche Zahl ist größer?",nl:"Welk getal is groter?",ar:"أيّ رقم أكبر؟"};
+const SMALL_Q= {tr:"Hangisi daha küçük?",en:"Which number is smaller?",de:"Welche Zahl ist kleiner?",nl:"Welk getal is kleiner?",ar:"أيّ رقم أصغر؟"};
+const NEXT_Q = {tr:"{n} sayısından sonra hangi sayı gelir?",en:"Which number comes after {n}?",de:"Welche Zahl kommt nach {n}?",nl:"Welk getal komt na {n}?",ar:"ما الرقم الذي يأتي بعد {n}؟"};
+const PREV_Q = {tr:"{n} sayısından önce hangi sayı gelir?",en:"Which number comes before {n}?",de:"Welche Zahl kommt vor {n}?",nl:"Welk getal komt vóór {n}?",ar:"ما الرقم الذي يأتي قبل {n}؟"};
+const SUB_Q  = {tr:"{a} elma vardı, {b} tanesini yedik. Kaç elma kaldı?",en:"There were {a} apples and we ate {b}. How many are left?",de:"Es waren {a} Äpfel, wir haben {b} gegessen. Wie viele sind übrig?",nl:"Er waren {a} appels en we aten er {b}. Hoeveel zijn er over?",ar:"كان هناك {a} تفاحات وأكلنا {b}. كم تبقّى؟"};
+/* "Hangisi farklı?" sorusunda karışmasın diye her bölüme uygun başka bölümler (benzer emojiler hariç tutuldu) */
+const ODD_OTHER = {colors:['animals','vehicles','food'], shapes:['animals','vehicles','food','jobs'], food:['vehicles','animals','jobs','body'],
+  vehicles:['food','animals','body'], weather:['food','vehicles','animals','jobs'], body:['vehicles','food','planets'],
+  jobs:['food','animals','planets'], planets:['food','animals','jobs'], animals:['vehicles','food','jobs']};
+
+/* Ek el yazımı sorular: [emoji, [doğruEmoji, yanlış1Emoji, yanlış2Emoji], {tr:{q,a:[doğru,yanlış,yanlış]}, en:{...}}] */
+const EXTRA_Q = {
+ colors:[
+  ["🍌",["🟡","🟣","🔵"],{tr:{q:"Muz ne renktir?",a:["Sarı","Mor","Mavi"]},en:{q:"What color is a banana?",a:["Yellow","Purple","Blue"]}}],
+  ["🌿",["🟢","🔴","🟠"],{tr:{q:"Çimen ne renktir?",a:["Yeşil","Kırmızı","Turuncu"]},en:{q:"What color is grass?",a:["Green","Red","Orange"]}}],
+  ["☁️",["⚪","⚫","🟢"],{tr:{q:"Bulutlar genellikle ne renktir?",a:["Beyaz","Siyah","Yeşil"]},en:{q:"What color are clouds usually?",a:["White","Black","Green"]}}],
+  ["🍓",["🔴","🔵","⚫"],{tr:{q:"Olgun çilek ne renktir?",a:["Kırmızı","Mavi","Siyah"]},en:{q:"What color is a ripe strawberry?",a:["Red","Blue","Black"]}}],
+  ["🥕",["🟠","🔵","🩷"],{tr:{q:"Havuç ne renktir?",a:["Turuncu","Mavi","Pembe"]},en:{q:"What color is a carrot?",a:["Orange","Blue","Pink"]}}],
+  ["❄️",["⚪","🟤","🟢"],{tr:{q:"Kar ne renktir?",a:["Beyaz","Kahverengi","Yeşil"]},en:{q:"What color is snow?",a:["White","Brown","Green"]}}],
+  ["🍫",["🟤","🔵","🟡"],{tr:{q:"Çikolata ne renktir?",a:["Kahverengi","Mavi","Sarı"]},en:{q:"What color is chocolate?",a:["Brown","Blue","Yellow"]}}],
+  ["🍆",["🟣","🟡","🟠"],{tr:{q:"Patlıcan ne renktir?",a:["Mor","Sarı","Turuncu"]},en:{q:"What color is an eggplant?",a:["Purple","Yellow","Orange"]}}],
+  ["🐸",["🟢","🩷","🟠"],{tr:{q:"Kurbağa genellikle ne renktir?",a:["Yeşil","Pembe","Turuncu"]},en:{q:"What color is a frog usually?",a:["Green","Pink","Orange"]}}],
+  ["🌊",["🔵","🔴","🟡"],{tr:{q:"Deniz genellikle ne renk görünür?",a:["Mavi","Kırmızı","Sarı"]},en:{q:"What color does the sea usually look?",a:["Blue","Red","Yellow"]}}],
+  ["🍊",["🟠","🟣","🔵"],{tr:{q:"Portakal ne renktir?",a:["Turuncu","Mor","Mavi"]},en:{q:"What color is an orange?",a:["Orange","Purple","Blue"]}}],
+  ["🌸",["🩷","🟢","🔵"],{tr:{q:"Kiraz çiçeği ne renktir?",a:["Pembe","Yeşil","Mavi"]},en:{q:"What color is a cherry blossom?",a:["Pink","Green","Blue"]}}],
+  ["🔴🟡",["🟠","🔵","⚫"],{tr:{q:"Kırmızı ile sarıyı karıştırınca hangi renk olur?",a:["Turuncu","Mavi","Siyah"]},en:{q:"Red and yellow mixed together make which color?",a:["Orange","Blue","Black"]}}],
+  ["🔵🟡",["🟢","🩷","🟤"],{tr:{q:"Mavi ile sarıyı karıştırınca hangi renk olur?",a:["Yeşil","Pembe","Kahverengi"]},en:{q:"Blue and yellow mixed together make which color?",a:["Green","Pink","Brown"]}}],
+  ["🔴🔵",["🟣","🟡","⚪"],{tr:{q:"Kırmızı ile maviyi karıştırınca hangi renk olur?",a:["Mor","Sarı","Beyaz"]},en:{q:"Red and blue mixed together make which color?",a:["Purple","Yellow","White"]}}],
+  ["🔴⚪",["🩷","🟢","🔵"],{tr:{q:"Kırmızıya beyaz katınca hangi renk olur?",a:["Pembe","Yeşil","Mavi"]},en:{q:"Red mixed with white makes which color?",a:["Pink","Green","Blue"]}}],
+  ["🚦",["🔴","🔵","🟣"],{tr:{q:"Trafik ışığında 'Dur' hangi renktir?",a:["Kırmızı","Mavi","Mor"]},en:{q:"Which traffic light color means 'Stop'?",a:["Red","Blue","Purple"]}}],
+  ["🚦",["🟢","🩷","🟤"],{tr:{q:"Trafik ışığında 'Geç' hangi renktir?",a:["Yeşil","Pembe","Kahverengi"]},en:{q:"Which traffic light color means 'Go'?",a:["Green","Pink","Brown"]}}],
+  ["🐧",["⚫","🔴","🟡"],{tr:{q:"Penguen hangi iki renktedir?",a:["Siyah ve beyaz","Kırmızı ve mavi","Sarı ve yeşil"]},en:{q:"What two colors is a penguin?",a:["Black and white","Red and blue","Yellow and green"]}}]
+ ],
+ shapes:[
+  ["🍕",["🔺","⬜","⭕"],{tr:{q:"Pizza dilimi hangi şekle benzer?",a:["Üçgen","Kare","Daire"]},en:{q:"A slice of pizza looks like which shape?",a:["Triangle","Square","Circle"]}}],
+  ["⚽",["⭕","🔺","⬜"],{tr:{q:"Top hangi şekle benzer?",a:["Daire","Üçgen","Kare"]},en:{q:"A ball looks like which shape?",a:["Circle","Triangle","Square"]}}],
+  ["🔺",["3️⃣","4️⃣","5️⃣"],{tr:{q:"Üçgenin kaç kenarı vardır?",a:["3","4","5"]},en:{q:"How many sides does a triangle have?",a:["3","4","5"]}}],
+  ["⬜",["4️⃣","3️⃣","6️⃣"],{tr:{q:"Karenin kaç kenarı vardır?",a:["4","3","6"]},en:{q:"How many sides does a square have?",a:["4","3","6"]}}],
+  ["🚪",["⬛","🔺","⭕"],{tr:{q:"Kapı hangi şekle benzer?",a:["Dikdörtgen","Üçgen","Daire"]},en:{q:"A door looks like which shape?",a:["Rectangle","Triangle","Circle"]}}],
+  ["🥚",["🥚","⬜","🔺"],{tr:{q:"Yumurta hangi şekle benzer?",a:["Oval","Kare","Üçgen"]},en:{q:"An egg looks like which shape?",a:["Oval","Square","Triangle"]}}],
+  ["🛑",["8️⃣","4️⃣","3️⃣"],{tr:{q:"Dur tabelasının kaç kenarı vardır?",a:["8","4","3"]},en:{q:"How many sides does a stop sign have?",a:["8","4","3"]}}],
+  ["⭐",["5️⃣","3️⃣","8️⃣"],{tr:{q:"Bu yıldızın kaç ucu var?",a:["5","3","8"]},en:{q:"How many points does this star have?",a:["5","3","8"]}}],
+  ["🕐",["⭕","🔺","⭐"],{tr:{q:"Duvar saati genellikle hangi şekildedir?",a:["Daire","Üçgen","Yıldız"]},en:{q:"A wall clock is usually which shape?",a:["Circle","Triangle","Star"]}}],
+  ["📺",["⬛","⭕","🔺"],{tr:{q:"Televizyon ekranı hangi şekle benzer?",a:["Dikdörtgen","Daire","Üçgen"]},en:{q:"A TV screen looks like which shape?",a:["Rectangle","Circle","Triangle"]}}],
+  ["🎲",["⬜","🔺","⭕"],{tr:{q:"Zarın her yüzü hangi şekildedir?",a:["Kare","Üçgen","Daire"]},en:{q:"Each side of a dice is which shape?",a:["Square","Triangle","Circle"]}}],
+  ["💌",["❤️","⬜","🔺"],{tr:{q:"Sevgiyi gösteren şekil hangisidir?",a:["Kalp","Kare","Üçgen"]},en:{q:"Which shape shows love?",a:["Heart","Square","Triangle"]}}],
+  ["🤔",["⭕","⬜","🔺"],{tr:{q:"Hangi şeklin hiç köşesi yoktur?",a:["Daire","Kare","Üçgen"]},en:{q:"Which shape has no corners?",a:["Circle","Square","Triangle"]}}],
+  ["⛺",["🔺","⭕","⬜"],{tr:{q:"Çadır hangi şekle benzer?",a:["Üçgen","Daire","Kare"]},en:{q:"A tent looks like which shape?",a:["Triangle","Circle","Square"]}}],
+  ["🍩",["⭕","⬛","🔺"],{tr:{q:"Simit hangi şekle benzer?",a:["Daire","Dikdörtgen","Üçgen"]},en:{q:"A donut looks like which shape?",a:["Circle","Rectangle","Triangle"]}}]
+ ],
+ food:[
+  ["🍋",["😖","🍬","🧂"],{tr:{q:"Limonun tadı nasıldır?",a:["Ekşi","Tatlı","Tuzlu"]},en:{q:"How does a lemon taste?",a:["Sour","Sweet","Salty"]}}],
+  ["🙌",["🍌","🍓","🍇"],{tr:{q:"Hangi meyveyi kabuğunu soyarak yeriz?",a:["Muz","Çilek","Üzüm"]},en:{q:"Which fruit do we peel before eating?",a:["Banana","Strawberry","Grapes"]}}],
+  ["🐰",["🥕","🥦","🍅"],{tr:{q:"Tavşanların çok sevdiği turuncu sebze hangisi?",a:["Havuç","Brokoli","Domates"]},en:{q:"Which orange vegetable do rabbits love?",a:["Carrot","Broccoli","Tomato"]}}],
+  ["🟢",["🍉","🍎","🍌"],{tr:{q:"Dışı yeşil, içi kırmızı kocaman meyve hangisi?",a:["Karpuz","Elma","Muz"]},en:{q:"Which big fruit is green outside and red inside?",a:["Watermelon","Apple","Banana"]}}],
+  ["🍃",["🍇","🍉","🍍"],{tr:{q:"Salkım salkım olan meyve hangisi?",a:["Üzüm","Karpuz","Ananas"]},en:{q:"Which fruit grows in bunches?",a:["Grapes","Watermelon","Pineapple"]}}],
+  ["🍽️",["🍎","🥕","🥦"],{tr:{q:"Hangisi bir meyvedir?",a:["Elma","Havuç","Brokoli"]},en:{q:"Which one is a fruit?",a:["Apple","Carrot","Broccoli"]}}],
+  ["🍽️",["🥦","🍓","🍌"],{tr:{q:"Hangisi bir sebzedir?",a:["Brokoli","Çilek","Muz"]},en:{q:"Which one is a vegetable?",a:["Broccoli","Strawberry","Banana"]}}],
+  ["🔴",["🍓","🍎","🍑"],{tr:{q:"Üzerinde minik çekirdekleri olan kırmızı meyve hangisi?",a:["Çilek","Elma","Şeftali"]},en:{q:"Which red fruit has tiny seeds on the outside?",a:["Strawberry","Apple","Peach"]}}],
+  ["👑",["🍍","🍌","🍋"],{tr:{q:"Tepesinde yapraktan tacı olan meyve hangisi?",a:["Ananas","Muz","Limon"]},en:{q:"Which fruit has a crown of leaves on top?",a:["Pineapple","Banana","Lemon"]}}],
+  ["🍎",["🌳","🌊","☁️"],{tr:{q:"Elma nerede yetişir?",a:["Ağaçta","Denizde","Bulutta"]},en:{q:"Where do apples grow?",a:["On a tree","In the sea","In a cloud"]}}],
+  ["🥗",["🍅","🍫","🍬"],{tr:{q:"Salataya hangisini koyarız?",a:["Domates","Çikolata","Şeker"]},en:{q:"Which one do we put in a salad?",a:["Tomato","Chocolate","Candy"]}}],
+  ["🧃",["🍊","🍌","🍇"],{tr:{q:"Portakal suyu hangi meyveden yapılır?",a:["Portakal","Muz","Üzüm"]},en:{q:"Orange juice is made from which fruit?",a:["Orange","Banana","Grapes"]}}],
+  ["🍟",["🥔","🍎","🍓"],{tr:{q:"Patates kızartması neyden yapılır?",a:["Patates","Elma","Çilek"]},en:{q:"French fries are made from what?",a:["Potato","Apple","Strawberry"]}}],
+  ["🐒",["🍌","🥦","🌶️"],{tr:{q:"Maymunların en sevdiği meyve hangisi?",a:["Muz","Brokoli","Biber"]},en:{q:"Which fruit do monkeys love most?",a:["Banana","Broccoli","Pepper"]}}],
+  ["🍑",["🍑","🍌","🍉"],{tr:{q:"Kabuğu hafif tüylü, tatlı meyve hangisi?",a:["Şeftali","Muz","Karpuz"]},en:{q:"Which sweet fruit has fuzzy skin?",a:["Peach","Banana","Watermelon"]}}]
+ ],
+ vehicles:[
+  ["☁️",["✈️","🚗","🚂"],{tr:{q:"Hangisi gökyüzünde uçar?",a:["Uçak","Araba","Tren"]},en:{q:"Which one flies in the sky?",a:["Plane","Car","Train"]}}],
+  ["🌊",["🚢","🚌","🚲"],{tr:{q:"Hangisi denizde gider?",a:["Gemi","Otobüs","Bisiklet"]},en:{q:"Which one travels on the sea?",a:["Ship","Bus","Bicycle"]}}],
+  ["🛤️",["🚂","✈️","🚢"],{tr:{q:"Hangisi raylarda gider?",a:["Tren","Uçak","Gemi"]},en:{q:"Which one runs on rails?",a:["Train","Plane","Ship"]}}],
+  ["🔥",["🚒","🚚","🚌"],{tr:{q:"Yangını söndürmeye hangi araç gider?",a:["İtfaiye","Kamyon","Otobüs"]},en:{q:"Which vehicle goes to put out fires?",a:["Fire truck","Truck","Bus"]}}],
+  ["🏥",["🚑","🚲","🚢"],{tr:{q:"Hastaları hastaneye hangi araç götürür?",a:["Ambulans","Bisiklet","Gemi"]},en:{q:"Which vehicle takes sick people to hospital?",a:["Ambulance","Bicycle","Ship"]}}],
+  ["🚲",["2️⃣","4️⃣","6️⃣"],{tr:{q:"Bisikletin kaç tekerleği vardır?",a:["2","4","6"]},en:{q:"How many wheels does a bicycle have?",a:["2","4","6"]}}],
+  ["🚗",["4️⃣","2️⃣","3️⃣"],{tr:{q:"Arabanın kaç tekerleği vardır?",a:["4","2","3"]},en:{q:"How many wheels does a car have?",a:["4","2","3"]}}],
+  ["🌀",["🚁","🚌","🚂"],{tr:{q:"Pervanesi tepesinde dönen araç hangisi?",a:["Helikopter","Otobüs","Tren"]},en:{q:"Which vehicle has a spinning rotor on top?",a:["Helicopter","Bus","Train"]}}],
+  ["📦",["🚚","🚲","🏍️"],{tr:{q:"Ağır yükleri hangi araç taşır?",a:["Kamyon","Bisiklet","Motosiklet"]},en:{q:"Which vehicle carries heavy loads?",a:["Truck","Bicycle","Motorbike"]}}],
+  ["⛑️",["🚲","🚌","🚂"],{tr:{q:"Hangisine binerken kask takarız?",a:["Bisiklet","Otobüs","Tren"]},en:{q:"Which one do we ride wearing a helmet?",a:["Bicycle","Bus","Train"]}}],
+  ["🌌",["🚀","🚗","🚢"],{tr:{q:"Uzaya hangi araç gider?",a:["Roket","Araba","Gemi"]},en:{q:"Which vehicle goes to space?",a:["Rocket","Car","Ship"]}}],
+  ["🚦",["🛑","💨","✈️"],{tr:{q:"Kırmızı ışıkta arabalar ne yapar?",a:["Durur","Hızlanır","Uçar"]},en:{q:"What do cars do at a red light?",a:["Stop","Speed up","Fly"]}}],
+  ["🚢",["⚓","🔑","🎈"],{tr:{q:"Gemiyi bulunduğu yerde tutan nedir?",a:["Çapa","Anahtar","Balon"]},en:{q:"What keeps a ship in place?",a:["Anchor","Key","Balloon"]}}],
+  ["🟡",["🚕","🚂","🚢"],{tr:{q:"Sarı renkli, bizi istediğimiz yere götüren araba hangisi?",a:["Taksi","Tren","Gemi"]},en:{q:"Which yellow car takes us where we want to go?",a:["Taxi","Train","Ship"]}}],
+  ["🚌",["🚏","⚓","🛫"],{tr:{q:"Otobüsü nerede bekleriz?",a:["Durakta","Limanda","Havalimanında"]},en:{q:"Where do we wait for the bus?",a:["At the bus stop","At the port","At the airport"]}}]
+ ],
+ weather:[
+  ["🌧️",["☂️","🕶️","👙"],{tr:{q:"Yağmur yağarken ne kullanırız?",a:["Şemsiye","Güneş gözlüğü","Mayo"]},en:{q:"What do we use when it rains?",a:["Umbrella","Sunglasses","Swimsuit"]}}],
+  ["❄️",["⛄","🏊","🏖️"],{tr:{q:"Kar yağınca ne yapabiliriz?",a:["Kardan adam","Denizde yüzmek","Kumdan kale"]},en:{q:"What can we make when it snows?",a:["A snowman","Go swimming","A sandcastle"]}}],
+  ["☀️",["👒","🧣","🧤"],{tr:{q:"Güneşli sıcak bir günde başımıza ne takarız?",a:["Şapka","Atkı","Eldiven"]},en:{q:"What do we wear on our head on a hot sunny day?",a:["Sun hat","Scarf","Gloves"]}}],
+  ["🌈",["🌦️","🌙","❄️"],{tr:{q:"Gökkuşağı ne zaman çıkar?",a:["Yağmurdan sonra güneş açınca","Gece karanlıkta","Kar yağarken"]},en:{q:"When do we see a rainbow?",a:["When the sun comes out after rain","At night in the dark","While it snows"]}}],
+  ["🍂",["🍂","🌸","☀️"],{tr:{q:"Yapraklar hangi mevsimde sararıp dökülür?",a:["Sonbahar","İlkbahar","Yaz"]},en:{q:"In which season do leaves fall?",a:["Autumn","Spring","Summer"]}}],
+  ["🌸",["🌸","❄️","🍂"],{tr:{q:"Çiçekler hangi mevsimde açar?",a:["İlkbahar","Kış","Sonbahar"]},en:{q:"In which season do flowers bloom?",a:["Spring","Winter","Autumn"]}}],
+  ["🥶",["❄️","☀️","🌸"],{tr:{q:"En soğuk mevsim hangisidir?",a:["Kış","Yaz","İlkbahar"]},en:{q:"Which is the coldest season?",a:["Winter","Summer","Spring"]}}],
+  ["🏖️",["☀️","❄️","🍂"],{tr:{q:"Denize gittiğimiz en sıcak mevsim hangisi?",a:["Yaz","Kış","Sonbahar"]},en:{q:"Which hot season do we go to the beach?",a:["Summer","Winter","Autumn"]}}],
+  ["⛈️",["⚡","🌈","⭐"],{tr:{q:"Fırtınada gökyüzünde parlayan ışığa ne denir?",a:["Şimşek","Gökkuşağı","Yıldız"]},en:{q:"What is the bright flash in the sky during a storm?",a:["Lightning","Rainbow","Star"]}}],
+  ["🌬️",["💨","🌫️","❄️"],{tr:{q:"Uçurtma uçurmak için nasıl bir hava gerekir?",a:["Rüzgarlı","Sisli","Karlı"]},en:{q:"What weather do we need to fly a kite?",a:["Windy","Foggy","Snowy"]}}],
+  ["📅",["4️⃣","2️⃣","7️⃣"],{tr:{q:"Bir yılda kaç mevsim vardır?",a:["4","2","7"]},en:{q:"How many seasons are in a year?",a:["4","2","7"]}}],
+  ["🧤",["🧤","🕶️","👡"],{tr:{q:"Kışın ellerimizi ne sıcak tutar?",a:["Eldiven","Gözlük","Sandalet"]},en:{q:"What keeps our hands warm in winter?",a:["Gloves","Glasses","Sandals"]}}],
+  ["💧",["☁️","🌳","🏠"],{tr:{q:"Yağmur nereden yağar?",a:["Bulutlardan","Ağaçlardan","Evlerden"]},en:{q:"Where does rain fall from?",a:["Clouds","Trees","Houses"]}}]
+ ],
+ body:[
+  ["👀",["👀","👂","🦶"],{tr:{q:"Neyle görürüz?",a:["Gözlerimizle","Kulaklarımızla","Ayaklarımızla"]},en:{q:"What do we see with?",a:["Our eyes","Our ears","Our feet"]}}],
+  ["🎵",["👂","👃","🖐️"],{tr:{q:"Müziği neyle duyarız?",a:["Kulaklarımızla","Burnumuzla","Ellerimizle"]},en:{q:"What do we hear music with?",a:["Our ears","Our nose","Our hands"]}}],
+  ["🌷",["👃","👀","🦶"],{tr:{q:"Çiçeği neyle koklarız?",a:["Burnumuzla","Gözlerimizle","Ayaklarımızla"]},en:{q:"What do we smell a flower with?",a:["Our nose","Our eyes","Our feet"]}}],
+  ["🍭",["👅","👂","💇"],{tr:{q:"Tatları neyle alırız?",a:["Dilimizle","Kulağımızla","Saçımızla"]},en:{q:"What do we taste with?",a:["Our tongue","Our ear","Our hair"]}}],
+  ["🦷",["2️⃣","0️⃣","🔟"],{tr:{q:"Dişlerimizi günde en az kaç kez fırçalamalıyız?",a:["2","Hiç","10"]},en:{q:"At least how many times a day should we brush our teeth?",a:["2","Never","10"]}}],
+  ["🖐️",["5️⃣","3️⃣","🔟"],{tr:{q:"Bir elimizde kaç parmak vardır?",a:["5","3","10"]},en:{q:"How many fingers are on one hand?",a:["5","3","10"]}}],
+  ["🚶",["🦶","👂","👃"],{tr:{q:"Neyle yürürüz?",a:["Ayaklarımızla","Kulaklarımızla","Burnumuzla"]},en:{q:"What do we walk with?",a:["Our feet","Our ears","Our nose"]}}],
+  ["💓",["❤️","🦷","💇"],{tr:{q:"Vücudumuza kan pompalayan organ hangisidir?",a:["Kalp","Diş","Saç"]},en:{q:"Which organ pumps blood around our body?",a:["Heart","Tooth","Hair"]}}],
+  ["💭",["🧠","🦶","👂"],{tr:{q:"Düşünmemizi sağlayan organ hangisidir?",a:["Beyin","Ayak","Kulak"]},en:{q:"Which organ helps us think?",a:["Brain","Foot","Ear"]}}],
+  ["🍽️",["🧼","😴","🏃"],{tr:{q:"Yemekten önce ne yaparız?",a:["Ellerimizi yıkarız","Uyuruz","Koşarız"]},en:{q:"What do we do before eating?",a:["Wash our hands","Sleep","Run"]}}],
+  ["👀",["2️⃣","1️⃣","4️⃣"],{tr:{q:"Kaç gözümüz var?",a:["2","1","4"]},en:{q:"How many eyes do we have?",a:["2","1","4"]}}],
+  ["🌙",["😴","🦘","📢"],{tr:{q:"Vücudumuz gece dinlenmek için ne yapar?",a:["Uyur","Zıplar","Bağırır"]},en:{q:"What does our body do at night to rest?",a:["Sleeps","Jumps","Shouts"]}}],
+  ["🗣️",["👄","👂","🦶"],{tr:{q:"Konuşmak için neyimizi kullanırız?",a:["Ağzımızı","Kulağımızı","Ayağımızı"]},en:{q:"What do we use to talk?",a:["Our mouth","Our ear","Our foot"]}}],
+  ["🍎",["🦷","👂","💇"],{tr:{q:"Elmayı neyle ısırırız?",a:["Dişlerimizle","Kulaklarımızla","Saçımızla"]},en:{q:"What do we bite an apple with?",a:["Our teeth","Our ears","Our hair"]}}],
+  ["🖐️",["🔟","5️⃣","2️⃣"],{tr:{q:"İki elimizde toplam kaç parmak vardır?",a:["10","5","2"]},en:{q:"How many fingers are on both hands together?",a:["10","5","2"]}}]
+ ],
+ jobs:[
+  ["🏥",["👩‍⚕️","✈️","👨‍🍳"],{tr:{q:"Hastaları kim iyileştirir?",a:["Doktor","Pilot","Aşçı"]},en:{q:"Who helps sick people get better?",a:["Doctor","Pilot","Cook"]}}],
+  ["🔥",["👨‍🚒","👩‍🏫","💇"],{tr:{q:"Yangını kim söndürür?",a:["İtfaiyeci","Öğretmen","Kuaför"]},en:{q:"Who puts out fires?",a:["Firefighter","Teacher","Hairdresser"]}}],
+  ["🏫",["👩‍🏫","👮","🌾"],{tr:{q:"Okulda bize ders kim anlatır?",a:["Öğretmen","Polis","Çiftçi"]},en:{q:"Who teaches us at school?",a:["Teacher","Police officer","Farmer"]}}],
+  ["🍳",["👨‍🍳","✈️","🎨"],{tr:{q:"Lokantada yemekleri kim pişirir?",a:["Aşçı","Pilot","Ressam"]},en:{q:"Who cooks food in a restaurant?",a:["Cook","Pilot","Painter"]}}],
+  ["🛫",["✈️","👩‍⚕️","👷"],{tr:{q:"Uçağı kim uçurur?",a:["Pilot","Doktor","İnşaatçı"]},en:{q:"Who flies a plane?",a:["Pilot","Doctor","Builder"]}}],
+  ["🥕",["🌾","👮","💇"],{tr:{q:"Tarlada sebze ve meyveyi kim yetiştirir?",a:["Çiftçi","Polis","Kuaför"]},en:{q:"Who grows fruit and vegetables on a farm?",a:["Farmer","Police officer","Hairdresser"]}}],
+  ["🖼️",["🎨","👨‍🍳","✈️"],{tr:{q:"Tuvale resim kim yapar?",a:["Ressam","Aşçı","Pilot"]},en:{q:"Who paints pictures?",a:["Painter","Cook","Pilot"]}}],
+  ["🏗️",["👷","👩‍🏫","👩‍⚕️"],{tr:{q:"Binaları kim yapar?",a:["İnşaatçı","Öğretmen","Doktor"]},en:{q:"Who builds houses?",a:["Builder","Teacher","Doctor"]}}],
+  ["✂️",["💇","🌾","👨‍🚒"],{tr:{q:"Saçımızı kim keser?",a:["Kuaför","Çiftçi","İtfaiyeci"]},en:{q:"Who cuts our hair?",a:["Hairdresser","Farmer","Firefighter"]}}],
+  ["🚓",["👮","🎨","👨‍🍳"],{tr:{q:"Güvenliğimizi kim korur?",a:["Polis","Ressam","Aşçı"]},en:{q:"Who keeps us safe?",a:["Police officer","Painter","Cook"]}}],
+  ["👩‍⚕️",["🩺","🖌️","🥄"],{tr:{q:"Doktor kalbimizi neyle dinler?",a:["Steteskop","Fırça","Kaşık"]},en:{q:"What does a doctor listen to our heart with?",a:["Stethoscope","Brush","Spoon"]}}],
+  ["😁",["🦷","✈️","🌾"],{tr:{q:"Dişlerimize kim bakar?",a:["Diş hekimi","Pilot","Çiftçi"]},en:{q:"Who looks after our teeth?",a:["Dentist","Pilot","Farmer"]}}],
+  ["🐶",["🐾","✂️","✈️"],{tr:{q:"Hasta hayvanları kim tedavi eder?",a:["Veteriner","Kuaför","Pilot"]},en:{q:"Who takes care of sick animals?",a:["Vet","Hairdresser","Pilot"]}}],
+  ["✉️",["📬","👨‍🍳","🎨"],{tr:{q:"Mektupları evimize kim getirir?",a:["Postacı","Aşçı","Ressam"]},en:{q:"Who brings letters to our home?",a:["Mail carrier","Cook","Painter"]}}],
+  ["🥖",["🍞","👮","✈️"],{tr:{q:"Ekmeği kim yapar?",a:["Fırıncı","Polis","Pilot"]},en:{q:"Who bakes bread?",a:["Baker","Police officer","Pilot"]}}]
+ ],
+ planets:[
+  ["🌙",["🌙","☀️","🔴"],{tr:{q:"Dünya'nın etrafında dönen ve geceleri parlayan nedir?",a:["Ay","Güneş","Mars"]},en:{q:"What goes around the Earth and shines at night?",a:["The Moon","The Sun","Mars"]}}],
+  ["🔆",["☀️","🌙","🪐"],{tr:{q:"Bize ışık ve ısı veren yıldız hangisidir?",a:["Güneş","Ay","Satürn"]},en:{q:"Which star gives us light and warmth?",a:["The Sun","The Moon","Saturn"]}}],
+  ["🚀",["👩‍🚀","✈️","👩‍⚕️"],{tr:{q:"Uzaya giden kişiye ne denir?",a:["Astronot","Pilot","Doktor"]},en:{q:"What do we call a person who goes to space?",a:["Astronaut","Pilot","Doctor"]}}],
+  ["🌍",["🌊","🏜️","❄️"],{tr:{q:"Dünya'nın büyük kısmı neyle kaplıdır?",a:["Su","Kum","Kar"]},en:{q:"Most of the Earth is covered with what?",a:["Water","Sand","Snow"]}}],
+  ["✨",["🔭","🔬","☂️"],{tr:{q:"Yıldızlara bakmak için ne kullanırız?",a:["Teleskop","Mikroskop","Şemsiye"]},en:{q:"What do we use to look at the stars?",a:["Telescope","Microscope","Umbrella"]}}],
+  ["🌙",["🚀","✈️","🎈"],{tr:{q:"İnsanlar Ay'a neyle gitti?",a:["Roket","Uçak","Balon"]},en:{q:"How did people travel to the Moon?",a:["Rocket","Plane","Balloon"]}}],
+  ["🌃",["⭐","☁️","🐦"],{tr:{q:"Gece gökyüzünde parıldayan küçük ışıklar nedir?",a:["Yıldızlar","Bulutlar","Kuşlar"]},en:{q:"What are the little twinkling lights in the night sky?",a:["Stars","Clouds","Birds"]}}],
+  ["🪐",["🟤","🌍","🔴"],{tr:{q:"Güneş sistemindeki en büyük gezegen hangisi?",a:["Jüpiter","Dünya","Mars"]},en:{q:"Which is the biggest planet in our solar system?",a:["Jupiter","Earth","Mars"]}}],
+  ["🌍",["☀️","📅","🗓️"],{tr:{q:"Dünya kendi etrafında bir tur ne kadar sürede döner?",a:["1 gün","1 hafta","1 yıl"]},en:{q:"How long does Earth take to spin around once?",a:["1 day","1 week","1 year"]}}],
+  ["☀️",["🗓️","☀️","⏰"],{tr:{q:"Dünya Güneş'in etrafında bir turu ne kadar sürede tamamlar?",a:["1 yıl","1 gün","1 saat"]},en:{q:"How long does Earth take to go around the Sun?",a:["1 year","1 day","1 hour"]}}],
+  ["👩‍🚀",["👩‍🚀","👙","🛌"],{tr:{q:"Astronotlar uzayda ne giyer?",a:["Uzay giysisi","Mayo","Pijama"]},en:{q:"What do astronauts wear in space?",a:["A space suit","A swimsuit","Pajamas"]}}],
+  ["🔴",["🔴","🟢","🔵"],{tr:{q:"Mars gezegeni hangi renktedir?",a:["Kırmızı","Yeşil","Mavi"]},en:{q:"What color is the planet Mars?",a:["Red","Green","Blue"]}}],
+  ["🌑",["🌙","⭐","☁️"],{tr:{q:"Bazen hilal, bazen dolunay şeklinde görünen nedir?",a:["Ay","Yıldız","Bulut"]},en:{q:"What looks like a crescent or a full circle on different nights?",a:["The Moon","A star","A cloud"]}}]
+ ],
+ numbers:[
+  ["📅",["7️⃣","5️⃣","🔟"],{tr:{q:"Bir haftada kaç gün vardır?",a:["7","5","10"]},en:{q:"How many days are in a week?",a:["7","5","10"]}}],
+  ["🔺",["3️⃣","4️⃣","5️⃣"],{tr:{q:"Üçgenin kaç köşesi vardır?",a:["3","4","5"]},en:{q:"How many corners does a triangle have?",a:["3","4","5"]}}],
+  ["🕷️",["8️⃣","6️⃣","4️⃣"],{tr:{q:"Örümceğin kaç bacağı vardır?",a:["8","6","4"]},en:{q:"How many legs does a spider have?",a:["8","6","4"]}}],
+  ["🐝",["6️⃣","4️⃣","8️⃣"],{tr:{q:"Arının kaç bacağı vardır?",a:["6","4","8"]},en:{q:"How many legs does a bee have?",a:["6","4","8"]}}],
+  ["🐕",["4️⃣","2️⃣","6️⃣"],{tr:{q:"Köpeğin kaç ayağı vardır?",a:["4","2","6"]},en:{q:"How many legs does a dog have?",a:["4","2","6"]}}],
+  ["🧤",["2️⃣","1️⃣","5️⃣"],{tr:{q:"Bir çift eldivende kaç eldiven vardır?",a:["2","1","5"]},en:{q:"How many gloves are in a pair?",a:["2","1","5"]}}],
+  ["🎂",["5️⃣","3️⃣","8️⃣"],{tr:{q:"5 yaşına giren çocuğun pastasına kaç mum koyarız?",a:["5","3","8"]},en:{q:"How many candles go on a cake for a 5th birthday?",a:["5","3","8"]}}],
+  ["🗓️",["1️⃣2️⃣","🔟","7️⃣"],{tr:{q:"Bir yılda kaç ay vardır?",a:["12","10","7"]},en:{q:"How many months are in a year?",a:["12","10","7"]}}],
+  ["🐙",["8️⃣","6️⃣","🔟"],{tr:{q:"Ahtapotun kaç kolu vardır?",a:["8","6","10"]},en:{q:"How many arms does an octopus have?",a:["8","6","10"]}}],
+  ["🚦",["3️⃣","2️⃣","5️⃣"],{tr:{q:"Trafik ışığında kaç renk vardır?",a:["3","2","5"]},en:{q:"How many colors does a traffic light have?",a:["3","2","5"]}}],
+  ["🌈",["7️⃣","3️⃣","🔟"],{tr:{q:"Gökkuşağında kaç renk vardır?",a:["7","3","10"]},en:{q:"How many colors are in a rainbow?",a:["7","3","10"]}}],
+  ["🐔",["2️⃣","4️⃣","6️⃣"],{tr:{q:"Tavuğun kaç ayağı vardır?",a:["2","4","6"]},en:{q:"How many legs does a chicken have?",a:["2","4","6"]}}]
+ ],
+ animals:[
+  ["🐝",["🍯","🥛","🧶"],{tr:{q:"Arılar bize ne verir?",a:["Bal","Süt","Yün"]},en:{q:"What do bees give us?",a:["Honey","Milk","Wool"]}}],
+  ["🐑",["🧶","🍯","🍫"],{tr:{q:"Koyunlardan ne elde ederiz?",a:["Yün","Bal","Çikolata"]},en:{q:"What do we get from sheep?",a:["Wool","Honey","Chocolate"]}}],
+  ["🐔",["🥚","🧶","🍯"],{tr:{q:"Tavuklar bize ne verir?",a:["Yumurta","Yün","Bal"]},en:{q:"What do hens give us?",a:["Eggs","Wool","Honey"]}}],
+  ["🐛",["🦋","🐦","🐟"],{tr:{q:"Tırtıl büyüyünce neye dönüşür?",a:["Kelebek","Kuş","Balık"]},en:{q:"What does a caterpillar turn into?",a:["A butterfly","A bird","A fish"]}}],
+  ["🐣",["🥚","🌳","🌊"],{tr:{q:"Civciv neyin içinden çıkar?",a:["Yumurta","Ağaç","Deniz"]},en:{q:"A chick hatches out of what?",a:["An egg","A tree","The sea"]}}],
+  ["🏜️",["🐪","🐧","🐬"],{tr:{q:"Hörgüçlü, çölde yaşayan hayvan hangisi?",a:["Deve","Penguen","Yunus"]},en:{q:"Which animal with a hump lives in the desert?",a:["Camel","Penguin","Dolphin"]}}],
+  ["🏊",["🐧","🦅","🦉"],{tr:{q:"Uçamayan ama çok iyi yüzen kuş hangisi?",a:["Penguen","Kartal","Baykuş"]},en:{q:"Which bird can't fly but swims very well?",a:["Penguin","Eagle","Owl"]}}],
+  ["📏",["🦒","🐱","🐰"],{tr:{q:"Boyu en uzun hayvan hangisi?",a:["Zürafa","Kedi","Tavşan"]},en:{q:"Which animal is the tallest?",a:["Giraffe","Cat","Rabbit"]}}],
+  ["🏠",["🐢","🐶","🐴"],{tr:{q:"Evini sırtında taşıyan hayvan hangisi?",a:["Kaplumbağa","Köpek","At"]},en:{q:"Which animal carries its shell on its back?",a:["Turtle","Dog","Horse"]}}],
+  ["🌙",["🦉","🐔","🕊️"],{tr:{q:"Geceleri uyanık olan kuş hangisi?",a:["Baykuş","Tavuk","Güvercin"]},en:{q:"Which bird is awake at night?",a:["Owl","Hen","Pigeon"]}}],
+  ["🐘",["👃","🦶","👂"],{tr:{q:"Fil suyu neyiyle içer?",a:["Hortumuyla","Ayağıyla","Kulağıyla"]},en:{q:"What does an elephant drink water with?",a:["Its trunk","Its foot","Its ear"]}}],
+  ["🦘",["👜","🌳","🌊"],{tr:{q:"Kanguru yavrusunu nerede taşır?",a:["Kesesinde","Ağaçta","Denizde"]},en:{q:"Where does a kangaroo carry its baby?",a:["In its pouch","In a tree","In the sea"]}}]
+ ]
+};
+
+if(!TEMPLATE_Q.planets) TEMPLATE_Q.planets = {tr:"Bunun adı nedir?",en:"What is this called?",de:"Wie heißt das?",nl:"Hoe heet dit?",ar:"ما اسم هذا؟"};
+/* ---- yardımcılar ---- */
+function lowerName(sectionId, s){
+  if(sectionId==='planets' || currentLang==='de' || currentLang==='ar') return s;
+  return s.toLocaleLowerCase(currentLang==='tr'?'tr':undefined);
+}
+function buildFindQuestion(sectionId, idx){
+  const items = MATCH_DATA[sectionId]; const c = items[idx];
+  const o = shuffle(items.map((_,i)=>i).filter(i=>i!==idx && items[i][0]!==c[0])).slice(0,2);
+  const nm = nameOf(c[1]);
+  const opts = shuffle([{t:'',say:nm,e:c[0],c:true}].concat(o.map(k=>({t:'',say:nameOf(items[k][1]),e:items[k][0],c:false}))));
+  return {emoji:'🔎', q:(FIND_Q[currentLang]||FIND_Q.en).split('{x}').join(lowerName(sectionId,nm)), answers:opts, emojiOnly:true};
+}
+function buildOddQuestion(sectionId){
+  const items = MATCH_DATA[sectionId];
+  const pickIdx = shuffle(items.map((_,i)=>i)).slice(0,2);
+  const otherSec = pick(ODD_OTHER[sectionId]);
+  const otherItems = (MATCH_DATA[otherSec]||MATCH_DATA.animals);
+  const odd = pick(otherItems);
+  const opts = shuffle([{t:nameOf(odd[1]),e:odd[0],c:true}].concat(pickIdx.map(k=>({t:nameOf(items[k][1]),e:items[k][0],c:false}))));
+  return {emoji:'🧐', q:ODD_Q[currentLang]||ODD_Q.en, answers:opts};
+}
+function numOpts(right, pool){
+  const ws = shuffle([...new Set(pool)].filter(v=>v!==right && v>=0)).slice(0,2);
+  for(let v=right+1; ws.length<2; v++) if(v!==right && !ws.includes(v)) ws.push(v);
+  return shuffle([right].concat(ws)).map(v=>({t:String(v), e:'🔢', c:v===right}));
+}
+function genCountingFixed(itemIdx, n){
+  const [emoji,names] = COUNT_ITEMS[itemIdx];
+  const row = new Array(n).fill(emoji).join(' ');
+  return {emoji:row, q:COUNT_Q[currentLang].split('{name}').join(nameOf(names)), answers:numOpts(n,[n-1,n+1,n+2,n-2].filter(v=>v>0)), big:true};
+}
+function genAdditionFixed(a, b){
+  const [emoji,names] = APPLE_ITEM[0]; const sum=a+b;
+  const row = new Array(a).fill(emoji).join(' ') + '  +  ' + new Array(b).fill(emoji).join(' ');
+  const opts = numOpts(sum,[sum-1,sum+1,sum+2].filter(v=>v>0)).map(o=>Object.assign(o,{e:emoji}));
+  return {emoji:row, q:ADD_Q[currentLang].split('{name}').join(nameOf(names)), answers:opts, big:true};
+}
+function genSubtractFixed(a, b){
+  const emoji='🍎'; const left=a-b;
+  const row = `${a} ${emoji}  −  ${b} ${emoji}`;
+  const opts = numOpts(left,[left-1,left+1,left+2,a].filter(v=>v>=0)).map(o=>Object.assign(o,{e:emoji}));
+  return {emoji:row, q:(SUB_Q[currentLang]||SUB_Q.en).split('{a}').join(a).split('{b}').join(b), answers:opts, big:true};
+}
+function genCompareFixed(a, b, wantBig){
+  const right = wantBig ? Math.max(a,b) : Math.min(a,b);
+  const opts = shuffle([{t:String(a),e:'🔢',c:a===right},{t:String(b),e:'🔢',c:b===right}]);
+  return {emoji:`${a}  ⚖️  ${b}`, q:(wantBig?BIG_Q:SMALL_Q)[currentLang]||(wantBig?BIG_Q:SMALL_Q).en, answers:opts, big:true};
+}
+function genNextFixed(n, before){
+  const right = before ? n-1 : n+1;
+  const tpl = (before?PREV_Q:NEXT_Q);
+  return {emoji:before?`❓ ${n}`:`${n} ❓`, q:(tpl[currentLang]||tpl.en).split('{n}').join(n), answers:numOpts(right,[right-1,right+1,right+2,n].filter(v=>v>=0 && v!==n)), big:true};
+}
+function genSizeCompareFixed(i, j){
+  const A=SIZE_RANK[i], B=SIZE_RANK[j];
+  const nameA = nameOf(A[2]), nameB = nameOf(B[2]);
+  const bigger = A[1]>B[1] ? A : B;
+  const opts = shuffle([{t:nameA,e:A[0],c:A===bigger},{t:nameB,e:B[0],c:B===bigger},{t:SIZE_EQUAL[currentLang],e:'⚖️',c:false}]);
+  let qtext = SIZE_Q[currentLang].split('{A}').join(nameA).split('{B}').join(nameB);
+  if(currentLang==='tr') qtext = `${nameA} ${trQ(nameA)}, ${nameB} ${trQ(nameB)} daha büyüktür?`;
+  return {emoji:`${A[0]} ${B[0]}`, q:qtext, answers:opts};
+}
+
+/* ---- her bölümün tüm soru listesi (sabit anahtarlarla) ---- */
+function buildSpecs(sectionId){
+  const S = [];
+  const add = (k, make) => S.push({k, make});
+  const crafted = (list, tag) => (list||[]).forEach((e,i)=>{ if(e[2][currentLang]) add(tag+i, ()=>buildFromCrafted(e)); });
+  // yönetim panelinden eklenen ekstra sorular (Türkçe)
+  if(currentLang==='tr' && typeof REMOTE!=='undefined' && REMOTE.extraQs){
+    REMOTE.extraQs.filter(q=>(q.section||'animals')===sectionId).forEach(q=>add('r:'+q.q, ()=>({emoji:q.emoji||'❓', q:q.q, answers:shuffle([{t:q.a,e:q.emoji||'✅',c:true},{t:q.w1,e:'🔹',c:false},{t:q.w2,e:'🔸',c:false}])})));
+  }
+  if(sectionId==='english'){
+    buildEnglishPairs().forEach(p=>add('en:'+p[0]+':'+p[1], ()=>buildEnglishQuestion(p)));
+    return S;
+  }
+  if(sectionId==='animals'){
+    crafted(ANIMALS_Q_DATA,'c:'); crafted(EXTRA_Q.animals,'x:');
+    buildAnimalPairs().forEach(p=>add('f:'+p[0]+':'+p[1], ()=>buildAnimalFactQuestion(p)));
+    for(let i=0;i<SIZE_RANK.length;i++) for(let j=i+1;j<SIZE_RANK.length;j++) if(SIZE_RANK[i][1]!==SIZE_RANK[j][1]) add('sz:'+i+':'+j, ()=> Math.random()<0.5 ? genSizeCompareFixed(i,j) : genSizeCompareFixed(j,i));
+    COUNT_ITEMS.forEach((_,ci)=>{ for(let n=2;n<=6;n++) add('cnt:'+ci+':'+n, ()=>genCountingFixed(ci,n)); });
+    for(let k=0;k<8;k++) add('odd:'+k, ()=>buildOddQuestion('animals'));
+    return S;
+  }
+  if(sectionId==='numbers'){
+    crafted(NUMBERS_Q_DATA,'c:'); crafted(EXTRA_Q.numbers,'x:');
+    for(let a=1;a<=5;a++) for(let b=1;b<=5;b++) if(a+b<=10) add('add:'+a+'+'+b, ()=>genAdditionFixed(a,b));
+    for(let a=3;a<=7;a++) for(let b=1;b<a;b++) add('sub:'+a+'-'+b, ()=>genSubtractFixed(a,b));
+    COUNT_ITEMS.forEach((_,ci)=>{ for(let n=2;n<=7;n++) add('cnt:'+ci+':'+n, ()=>genCountingFixed(ci,n)); });
+    for(let a=1;a<=10;a++) for(let b=a+1;b<=10;b++){ add('big:'+a+':'+b, ()=> Math.random()<0.5?genCompareFixed(a,b,true):genCompareFixed(b,a,true)); }
+    for(let a=1;a<=10;a+=2) for(let b=a+2;b<=10;b+=3){ add('sml:'+a+':'+b, ()=>genCompareFixed(b,a,false)); }
+    for(let n=1;n<=9;n++) add('nx:'+n, ()=>genNextFixed(n,false));
+    for(let n=2;n<=10;n++) add('pv:'+n, ()=>genNextFixed(n,true));
+    return S;
+  }
+  // şablonlu bölümler: planets, jobs, colors, shapes, food, vehicles, weather, body
+  if(sectionId==='planets') crafted(PLANETS_Q_DATA,'c:');
+  crafted(EXTRA_Q[sectionId],'x:');
+  if(MATCH_DATA[sectionId]){
+    MATCH_DATA[sectionId].forEach((_,i)=>{
+      if(TEMPLATE_Q[sectionId]) add('nm:'+i, ()=>buildTemplatedQuestion(sectionId, i));
+      add('fd:'+i, ()=>buildFindQuestion(sectionId, i));
+    });
+  }
+  if(ODD_OTHER[sectionId]) for(let k=0;k<6;k++) add('odd:'+k, ()=>buildOddQuestion(sectionId));
+  return S;
+}
+
+/* ---- görülen soruları cihazda sakla ---- */
+function seenLoad(sec){ try{ const v=JSON.parse(localStorage.getItem('hd_seen_'+sec)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function seenSave(sec, arr){ try{ localStorage.setItem('hd_seen_'+sec, JSON.stringify(arr.slice(-600))); }catch(e){} }
+function buildOrder(sectionId, specs){
+  let seen = seenLoad(sectionId);
+  const seenSet = new Set(seen);
+  let fresh = specs.filter(s=>!seenSet.has(s.k));
+  if(fresh.length < 3){
+    // hepsi görüldü: yeni tur — en son görülen 8 soru en sona
+    const recent = new Set(seen.slice(-8));
+    seen = seen.slice(-8); seenSave(sectionId, seen);
+    fresh = shuffle(specs.filter(s=>!recent.has(s.k))).concat(shuffle(specs.filter(s=>recent.has(s.k))));
+    return fresh;
+  }
+  // aynı türden sorular art arda gelmesin diye türlere göre karışık diz
+  const byType = {};
+  shuffle(fresh).forEach(s=>{ const t=s.k.split(':')[0]; (byType[t]=byType[t]||[]).push(s); });
+  const out = []; let types = Object.keys(byType); let last = null;
+  while(out.length < fresh.length){
+    types = types.filter(t=>byType[t].length);
+    let cand = shuffle(types.filter(t=>t!==last)); if(!cand.length) cand = types;
+    // büyük gruplar biraz daha sık çıksın
+    cand.sort((a,b)=>byType[b].length - byType[a].length);
+    const t = (Math.random()<0.6 ? cand[0] : pick(cand));
+    out.push(byType[t].shift()); last = t;
+  }
+  return out;
+}
 function makeQueue(sectionId){
-  let data = sectionId==='animals' ? ANIMALS_Q_DATA : sectionId==='planets' ? PLANETS_Q_DATA : sectionId==='numbers' ? NUMBERS_Q_DATA : null;
-  const itemIdxRange = MATCH_DATA[sectionId] ? MATCH_DATA[sectionId].map((_,i)=>i) : null;
-  return {
-    sectionId,
-    pool: data ? shuffle(data) : null, ptr:0,
-    apool: sectionId==='animals' ? shuffle(buildAnimalPairs()) : sectionId==='english' ? shuffle(buildEnglishPairs()) : null, aptr:0,
-    itemPool: itemIdxRange ? shuffle(itemIdxRange) : null, itemPtr:0
-  };
-}
-function nextFromQueue(state, data){
-  if(state.ptr >= state.pool.length){ state.pool = shuffle(data); state.ptr = 0; }
-  return state.pool[state.ptr++];
-}
-function nextItemIdx(state){
-  if(state.itemPtr >= state.itemPool.length){ state.itemPool = shuffle(MATCH_DATA[state.sectionId].map((_,i)=>i)); state.itemPtr = 0; }
-  return state.itemPool[state.itemPtr++];
+  const specs = buildSpecs(sectionId);
+  return { sectionId, specs, order: buildOrder(sectionId, specs), ptr:0, lastEmoji:null };
 }
 function nextQuestion(state){
-  const rq = remoteQuestion(state.sectionId); if(rq) return rq;
-  const r = Math.random();
-  if(state.sectionId==='animals'){
-    if(r<0.08) return genSizeCompare();
-    if(r<0.15) return genCounting();
-    if(r<0.30) return buildFromCrafted(nextFromQueue(state, ANIMALS_Q_DATA));
-    if(state.aptr >= state.apool.length){ state.apool = shuffle(buildAnimalPairs()); state.aptr = 0; }
-    return buildAnimalFactQuestion(state.apool[state.aptr++]);
-  }
-  if(state.sectionId==='planets'){ return buildFromCrafted(nextFromQueue(state, PLANETS_Q_DATA)); }
-  if(state.sectionId==='english'){
-    if(state.aptr >= state.apool.length){ state.apool = shuffle(buildEnglishPairs()); state.aptr = 0; }
-    return buildEnglishQuestion(state.apool[state.aptr++]);
-  }
-  if(state.sectionId==='numbers'){
-    if(r<0.45) return genAddition();
-    if(r<0.8) return genCounting();
-    return buildFromCrafted(nextFromQueue(state, NUMBERS_Q_DATA));
-  }
-  return buildTemplatedQuestion(state.sectionId, nextItemIdx(state));
+  if(!state.order || state.ptr >= state.order.length){ state.specs = buildSpecs(state.sectionId); state.order = buildOrder(state.sectionId, state.specs); state.ptr = 0; }
+  const spec = state.order[state.ptr++];
+  const seen = seenLoad(state.sectionId); seen.push(spec.k); seenSave(state.sectionId, seen);
+  let q;
+  try{ q = spec.make(); }catch(e){ q = null; }
+  if(!q || !q.answers || q.answers.length < 2) return state.ptr < state.order.length ? nextQuestion(state) : buildTemplatedQuestionSafe(state.sectionId);
+  return q;
 }
+function buildTemplatedQuestionSafe(sectionId){
+  const items = MATCH_DATA[sectionId] || MATCH_DATA.animals;
+  return buildTemplatedQuestion(MATCH_DATA[sectionId]?sectionId:'animals', randInt(0, items.length-1));
+}
+
 function buildGeneralQuestionSet(n){
   const out = [];
   const secIds = SECTIONS_DATA.map(s=>s.id);
@@ -1696,11 +2070,13 @@ function renderSectionGrid(){
   stage.innerHTML = `
     <div class="screen top">
       ${topNav()}
-      <h2 style="margin-bottom:14px;">${t('sectionPickTitle')}</h2>
+      <h2 style="margin-bottom:8px;">${t('sectionPickTitle')}</h2>
+      <button class="ghost-btn" id="albumBtn" style="margin:0 auto 12px;display:block;">${et('album')}</button>
       <div class="section-grid" id="secGrid"></div>
     </div>`;
   wireBack(renderHub);
   const grid = document.getElementById('secGrid');
+  { const ab = document.getElementById('albumBtn'); if(ab) ab.onclick = ()=> renderStickerAlbum(renderSectionGrid); }
   grid.innerHTML = SECTIONS_DATA.map(s=>{
     const locked = !FREE_SECTIONS.includes(s.id) && !store.premium;
     return `<div class="section-tile" data-id="${s.id}" data-locked="${locked?1:0}" style="background:${tileBg(s)};position:relative;">
@@ -1710,13 +2086,213 @@ function renderSectionGrid(){
   }).join('');
   grid.querySelectorAll('.section-tile').forEach(el=> el.addEventListener('click', ()=>{
     if(el.dataset.locked==='1'){ renderPremium(renderSectionGrid); return; }
-    startQuizSession(el.dataset.id);
+    renderEtapMap(el.dataset.id);
   }));
 }
 
 /* ============================================================
    QUIZ SESSION
 ============================================================ */
+/* ============================================================
+   ETAPLAR + YAPBOZ + ÇIKARTMA ALBÜMÜ
+   - Her bölüm 10 soruluk etaplara ayrılır (yıldızlı harita).
+   - 10 soru bitince: (ücretsizde) reklam molası → etap sonu → yapboz ödülü → çıkartma.
+============================================================ */
+const ETAP_LEN = 10;
+const ET = {
+  etap:{tr:'Etap',en:'Level',de:'Level',nl:'Level',ar:'المرحلة'},
+  mapTitle:{tr:'Bir etap seç',en:'Choose a level',de:'Wähle ein Level',nl:'Kies een level',ar:'اختر مرحلة'},
+  etapDone:{tr:'Etap {n} tamamlandı!',en:'Level {n} complete!',de:'Level {n} geschafft!',nl:'Level {n} voltooid!',ar:'اكتملت المرحلة {n}!'},
+  correctOf:{tr:'{c}/10 doğru',en:'{c}/10 correct',de:'{c}/10 richtig',nl:'{c}/10 goed',ar:'{c}/10 صحيحة'},
+  openPuzzle:{tr:'🧩 Yapbozu aç',en:'🧩 Open the puzzle',de:'🧩 Puzzle öffnen',nl:'🧩 Puzzel openen',ar:'🧩 افتح اللغز'},
+  puzzleHint:{tr:'İki parçaya dokun, yerleri değişsin. Resmi tamamla!',en:'Tap two pieces to swap them. Complete the picture!',de:'Tippe auf zwei Teile, um sie zu tauschen. Vervollständige das Bild!',nl:'Tik op twee stukjes om ze te wisselen. Maak de afbeelding af!',ar:'المس قطعتين لتبديل مكانهما. أكمل الصورة!'},
+  puzzleNew:{tr:'Yapboz tamam! Yeni çıkartma kazandın:',en:'Puzzle done! You won a new sticker:',de:'Puzzle fertig! Du hast einen neuen Sticker:',nl:'Puzzel klaar! Je hebt een nieuwe sticker:',ar:'اكتمل اللغز! ربحت ملصقًا جديدًا:'},
+  puzzleOld:{tr:'Yapboz tamam! Harikasın!',en:'Puzzle done! Great job!',de:'Puzzle fertig! Super!',nl:'Puzzel klaar! Super!',ar:'اكتمل اللغز! أحسنت!'},
+  nextEtap:{tr:'Sonraki etap ▶',en:'Next level ▶',de:'Nächstes Level ▶',nl:'Volgend level ▶',ar:'المرحلة التالية ◀'},
+  toMap:{tr:'🗺️ Haritaya dön',en:'🗺️ Back to map',de:'🗺️ Zur Karte',nl:'🗺️ Naar de kaart',ar:'🗺️ العودة إلى الخريطة'},
+  album:{tr:'📒 Çıkartma Albümüm',en:'📒 My Sticker Album',de:'📒 Mein Stickeralbum',nl:'📒 Mijn stickeralbum',ar:'📒 ألبوم ملصقاتي'},
+  albumHint:{tr:'Her etabı bitirip yapbozu tamamla, yeni çıkartma kazan!',en:'Finish a level and its puzzle to win a new sticker!',de:'Schaffe ein Level und sein Puzzle, um einen Sticker zu gewinnen!',nl:'Haal een level en de puzzel om een nieuwe sticker te winnen!',ar:'أكمل المرحلة واللغز لتربح ملصقًا جديدًا!'},
+  puzzleWin:{tr:'Bu etabın ödülü:',en:'This level\'s prize:',de:'Preis für dieses Level:',nl:'Prijs voor dit level:',ar:'جائزة هذه المرحلة:'}
+};
+function et(k, vars){ let s = (ET[k] && (ET[k][currentLang]||ET[k].en)) || k; if(vars) Object.keys(vars).forEach(v=>{ s = s.split('{'+v+'}').join(vars[v]); }); return s; }
+
+/* ---- kayıtlar ---- */
+function etapLoad(){ try{ return JSON.parse(localStorage.getItem('hd_etaps')||'{}')||{}; }catch(e){ return {}; } }
+function etapSave(o){ try{ localStorage.setItem('hd_etaps', JSON.stringify(o)); }catch(e){} }
+function etapInfo(sec){ const all = etapLoad(); return all[sec] || {done:0, stars:{}}; }
+function stickersLoad(){ try{ return JSON.parse(localStorage.getItem('hd_stickers')||'{}')||{}; }catch(e){ return {}; } }
+function stickersSave(o){ try{ localStorage.setItem('hd_stickers', JSON.stringify(o)); }catch(e){} }
+function etapTotal(sec){ let n = 0; try{ n = buildSpecs(sec).length; }catch(e){} return Math.max(3, Math.min(40, Math.ceil(n/ETAP_LEN))); }
+
+/* ---- çıkartma listesi ---- */
+function stickerList(sec){
+  if(sec==='numbers') return ['🎈','🎁','🧸','🎨','🏆','🎯','🎲','🧁','🍭','🎠'];
+  if(sec==='colors') return ['🌈','🦜','🖍️','🌻','🍭','🦋','🐠','🎈','🌺','🍬'];
+  if(sec==='english') return EN_WORDS.map(x=>x[0]).filter((e,i,a)=>a.indexOf(e)===i).slice(0,16);
+  return (MATCH_DATA[sec]||MATCH_DATA.animals).map(x=>x[0]);
+}
+function stickerFor(sec, n){ const L = stickerList(sec); return L[(n-1) % L.length]; }
+
+/* ---- etap haritası ---- */
+function renderEtapMap(sec){
+  const s = secById(sec), info = etapInfo(sec), total = etapTotal(sec);
+  const current = Math.min(info.done + 1, total);
+  const st = (stickersLoad()[sec]||[]);
+  let nodes = '';
+  for(let n=1;n<=total;n++){
+    const done = n <= info.done, cur = n === current && !done, locked = n > current;
+    const stars = info.stars[n] || 0;
+    nodes += `<button class="etap-node${done?' done':''}${cur?' cur':''}${locked?' locked':''}" data-n="${n}" ${locked?'disabled':''}>
+      <span class="en">${locked?'🔒':n}</span><span class="es">${done?('⭐'.repeat(stars)||'✔️'):(cur?'▶':'')}</span></button>`;
+  }
+  stage.innerHTML = `
+    <div class="screen top">
+      ${topNav()}
+      <h2 style="margin-bottom:4px;">${s.icon} ${nameOf(s.name)}</h2>
+      <p class="mset-h">${et('mapTitle')} · ${info.done}/${total}</p>
+      <div class="etap-map">${nodes}</div>
+      <button class="ghost-btn" id="toAlbum" style="margin-top:14px;">${et('album')} ${st.length?'· '+st.join(''):''}</button>
+    </div>`;
+  wireBack(renderSectionGrid);
+  stage.querySelectorAll('.etap-node:not(.locked)').forEach(el=> el.onclick = ()=> startEtap(sec, parseInt(el.dataset.n,10)));
+  document.getElementById('toAlbum').onclick = ()=> renderStickerAlbum(()=>renderEtapMap(sec));
+  const c = stage.querySelector('.etap-node.cur'); if(c && c.scrollIntoView) setTimeout(()=>{ try{ c.scrollIntoView({block:'center'}); }catch(e){} }, 50);
+}
+function startEtap(sec, n){
+  stat('sec_' + sec);
+  quiz = { sectionId:sec, queue: makeQueue(sec), answered:0, correct:0, current:null, locked:false, etap:n };
+  renderQuizQuestion();
+}
+/* 10. sorudan sonra çağrılır */
+function finishEtap(){
+  const sec = quiz.sectionId, n = quiz.etap, c = quiz.correct;
+  const stars = c >= 9 ? 3 : c >= 6 ? 2 : 1;
+  const all = etapLoad(); const info = all[sec] || {done:0, stars:{}};
+  const firstTime = n > info.done;
+  info.done = Math.max(info.done, n); info.stars[n] = Math.max(info.stars[n]||0, stars);
+  all[sec] = info; etapSave(all);
+  const result = {sec, n, c, stars, firstTime};
+  quiz = null;
+  const show = ()=> renderEtapEnd(result);
+  if(store.premium) afterGame(show); else afterGame(()=> renderAdBreak(show, 'etap'));
+}
+function renderEtapEnd(r){
+  playApplause(); burstConfetti(24);
+  const sticker = stickerFor(r.sec, r.n);
+  const owned = (stickersLoad()[r.sec]||[]).includes(sticker);
+  stage.innerHTML = `
+    <div class="screen">
+      <div class="end-card">
+        <div class="big-emoji">🏁</div>
+        <h2>${et('etapDone',{n:r.n})}</h2>
+        <div class="match-stars">${'⭐'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</div>
+        <div class="score-line">${et('correctOf',{c:r.c})}</div>
+        ${!owned ? `<div class="love-msg">${et('puzzleWin')} <span style="font-size:34px;vertical-align:middle;">${sticker}</span></div>` : ''}
+        <div class="btn-stack">
+          <button class="big-btn green" id="pzBtn">${et('openPuzzle')}</button>
+          <button class="ghost-btn" id="mapBtn">${et('toMap')}</button>
+        </div>
+      </div>
+    </div>`;
+  speak(et('etapDone',{n:r.n}));
+  document.getElementById('pzBtn').onclick = ()=> renderPuzzle(r);
+  document.getElementById('mapBtn').onclick = ()=> renderEtapMap(r.sec);
+}
+
+/* ---- yapboz ---- */
+function puzzlePicture(sec, sticker, W){
+  const col = (secById(sec)||{}).color || '#5FB86B';
+  const items = shuffle(stickerList(sec).filter(e=>e!==sticker)).slice(0,6);
+  const spots = [[12,12],[70,10],[8,70],[72,72],[42,6],[40,78]];
+  const small = items.map((e,i)=>`<span style="position:absolute;left:${spots[i][0]}%;top:${spots[i][1]}%;font-size:${Math.round(W*0.13)}px;line-height:1;">${e}</span>`).join('');
+  const deco = [[30,30],[62,34],[28,58],[64,60]].map(p=>`<span style="position:absolute;left:${p[0]}%;top:${p[1]}%;font-size:${Math.round(W*0.06)}px;">✨</span>`).join('');
+  return `<div class="pz-pic" style="width:${W}px;height:${W}px;background:radial-gradient(circle at 50% 45%,#fff 0%,${col}55 55%,${col} 100%);">
+    ${deco}${small}
+    <span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:${Math.round(W*0.42)}px;line-height:1;">${sticker}</span></div>`;
+}
+function renderPuzzle(r){
+  const sticker = stickerFor(r.sec, r.n);
+  const g = r.n <= 10 ? 2 : 3;   // ilk 10 etap 4 parça (5-8 yaş için kolay), sonra 9 parça
+  const W = Math.max(240, Math.min(340, Math.floor((window.innerWidth||360) - 48)));
+  const P = W / g;
+  const pic = puzzlePicture(r.sec, sticker, W);
+  let order = [...Array(g*g).keys()];
+  do { order = shuffle(order); } while(order.every((v,i)=>v===i));
+  let sel = -1;
+  const draw = ()=>{
+    const board = document.getElementById('pzBoard');
+    board.innerHTML = order.map((piece, pos)=>{
+      const pr = Math.floor(piece/g), pc = piece%g;
+      const ok = piece===pos;
+      return `<div class="pz-piece${ok?' ok':''}${pos===sel?' sel':''}" data-pos="${pos}" style="width:${P}px;height:${P}px;">
+        <div style="position:absolute;left:${-pc*P}px;top:${-pr*P}px;">${pic}</div></div>`;
+    }).join('');
+    board.querySelectorAll('.pz-piece').forEach(el=> el.onclick = ()=>{
+      const pos = parseInt(el.dataset.pos,10);
+      if(order[pos]===pos) return;   // doğru yere oturan parça kilitlenir
+      if(sel<0){ sel = pos; draw(); return; }
+      if(sel===pos){ sel=-1; draw(); return; }
+      [order[sel], order[pos]] = [order[pos], order[sel]]; sel = -1;
+      playDing && playDing();
+      draw();
+      if(order.every((v,i)=>v===i)) setTimeout(()=>puzzleSolved(r, sticker, pic), 350);
+    });
+  };
+  stage.innerHTML = `
+    <div class="screen top">
+      ${topNav()}
+      <h2 style="margin-bottom:6px;">🧩 ${et('etap')} ${r.n}</h2>
+      <p class="mset-h" style="text-align:center;max-width:340px;margin-left:auto;margin-right:auto;">${et('puzzleHint')}</p>
+      <div class="pz-peek"><div class="pz-peek-in" style="width:96px;height:96px;"><div style="transform:scale(${96/W});transform-origin:0 0;">${pic}</div></div></div>
+      <div id="pzBoard" class="pz-board" style="width:${W}px;height:${W}px;grid-template-columns:repeat(${g},${P}px);"></div>
+    </div>`;
+  wireBack(()=> renderEtapMap(r.sec));
+  speak(et('puzzleHint'));
+  draw();
+}
+function puzzleSolved(r, sticker, pic){
+  const all = stickersLoad(); const L = all[r.sec] || [];
+  const isNew = !L.includes(sticker);
+  if(isNew){ L.push(sticker); all[r.sec] = L; stickersSave(all); }
+  playApplause(); burstConfetti(30);
+  const total = etapTotal(r.sec);
+  stage.innerHTML = `
+    <div class="screen">
+      <div class="end-card">
+        <div class="pz-done">${pic}</div>
+        <h2 style="margin-top:10px;">${isNew?et('puzzleNew'):et('puzzleOld')}</h2>
+        ${isNew?`<div class="sticker-pop">${sticker}</div>`:''}
+        <div class="btn-stack">
+          ${r.n < total ? `<button class="big-btn green" id="nextBtn">${et('nextEtap')}</button>` : ''}
+          <button class="ghost-btn" id="albBtn">${et('album')}</button>
+          <button class="ghost-btn" id="mapBtn">${et('toMap')}</button>
+        </div>
+      </div>
+    </div>`;
+  speak(isNew?et('puzzleNew'):et('puzzleOld'));
+  const nb = document.getElementById('nextBtn'); if(nb) nb.onclick = ()=> startEtap(r.sec, r.n+1);
+  document.getElementById('albBtn').onclick = ()=> renderStickerAlbum(()=>renderEtapMap(r.sec));
+  document.getElementById('mapBtn').onclick = ()=> renderEtapMap(r.sec);
+}
+
+/* ---- çıkartma albümü ---- */
+function renderStickerAlbum(back){
+  const all = stickersLoad();
+  const rows = SECTIONS_DATA.map(s=>{
+    const L = stickerList(s.id); const have = all[s.id]||[];
+    return `<div class="alb-row"><div class="alb-h">${s.icon} ${nameOf(s.name)} <span>${have.filter(e=>L.includes(e)).length}/${L.length}</span></div>
+      <div class="alb-grid">${L.map(e=> have.includes(e) ? `<span class="alb-s">${e}</span>` : `<span class="alb-s empty">❔</span>`).join('')}</div></div>`;
+  }).join('');
+  stage.innerHTML = `
+    <div class="screen top">
+      ${topNav()}
+      <h2 style="margin-bottom:4px;">${et('album')}</h2>
+      <p class="mset-h" style="text-align:center;">${et('albumHint')}</p>
+      <div class="alb">${rows}</div>
+    </div>`;
+  wireBack(back || renderSectionGrid);
+}
+
 function startQuizSession(sectionId){
   stat('sec_' + sectionId);
   quiz = { sectionId, queue: makeQueue(sectionId), answered:0, correct:0, current:null, locked:false };
@@ -1728,11 +2304,12 @@ function renderQuizQuestion(){
   const sec = secById(quiz.sectionId);
   const item = quiz.current;
   const answersHtml = item.answers.map((a,idx)=>`
-    <button class="answer-btn" data-idx="${idx}"><span class="oe">${a.e}</span><span>${a.t}</span></button>`).join('');
+    <button class="answer-btn${item.emojiOnly?' emoji-only':''}" data-idx="${idx}"><span class="oe">${a.e}</span>${a.t?`<span>${a.t}</span>`:''}</button>`).join('');
   stage.innerHTML = `
     <div class="screen top">
       ${topNav()}
-      <div class="topbar"><span class="badge">${sec.icon} ${nameOf(sec.name)}</span><span class="badge">✅ ${quiz.correct} / ${quiz.answered}</span></div>
+      <div class="topbar"><span class="badge">${sec.icon} ${quiz.etap?et('etap')+' '+quiz.etap:nameOf(sec.name)}</span><span class="badge">${quiz.etap?'📍 '+Math.min(quiz.answered+1,ETAP_LEN)+'/'+ETAP_LEN+' · ':''}✅ ${quiz.correct}</span></div>
+      ${quiz.etap?`<div class="etap-bar"><i style="width:${Math.round(quiz.answered/ETAP_LEN*100)}%"></i></div>`:''}
       <div class="question-card">
         <div class="animal-emoji" style="${item.big?'font-size:44px;letter-spacing:6px;':''}">${item.emoji}</div>
         <div class="question-text">${item.q}</div>
@@ -1741,7 +2318,7 @@ function renderQuizQuestion(){
       </div>
       <div class="feedback" id="feedback"></div>
     </div>`;
-  wireBack(()=>{ quiz=null; renderSectionGrid(); });
+  wireBack(()=>{ const s=quiz&&quiz.sectionId, e=quiz&&quiz.etap; quiz=null; if(e) renderEtapMap(s); else renderSectionGrid(); });
   document.getElementById('speakBtn').addEventListener('click', ()=>{ speak(item.q); if(item.sayEn) speakEnglish(item.sayEn); });
   stage.querySelectorAll('.answer-btn').forEach(btn=> btn.addEventListener('click', onQuizAnswer));
   speak(item.q); if(item.sayEn) speakEnglish(item.sayEn);
@@ -1767,12 +2344,17 @@ function onQuizAnswer(e){
   }else{
     playGentle();
     const correctAns = item.answers.find(a=>a.c);
-    const msg = nameOf(pick(GENTLE))+' '+correctAns.t;
+    const msg = nameOf(pick(GENTLE))+' '+(correctAns.say||correctAns.t);
     feedback.textContent = msg; feedback.className='feedback show soft';
     speak(msg);
     if(item.enAnswers) speakEnglish(correctAns.t);
   }
   setTimeout(()=>{
+    if(!quiz) return;
+    if(quiz.etap){
+      if(quiz.answered >= ETAP_LEN) finishEtap(); else renderQuizQuestion();
+      showBadgeToastQueue(); return;
+    }
     const every = AD_EVERY[quiz.sectionId] || AD_EVERY_DEFAULT;
     if(quiz.answered>0 && quiz.answered%every===0){
       if(store.premium) afterGame(()=> renderQuizQuestion());
@@ -2003,6 +2585,72 @@ function renderPremiumThenReturn(onDone){
 /* ============================================================
    MATCHING GAME
 ============================================================ */
+/* ============================================================
+   MATCHING GAME v2 — sesli kartlar, seviyeler + yıldızlar, yeni eşleştirme türleri
+============================================================ */
+const MUI = {
+  modeTitle:{tr:'Nasıl oynayalım?',en:'How do you want to play?',de:'Wie möchtest du spielen?',nl:'Hoe wil je spelen?',ar:'كيف تريد أن تلعب؟'},
+  levelTitle:{tr:'Zorluk seç',en:'Choose a level',de:'Wähle eine Stufe',nl:'Kies een niveau',ar:'اختر المستوى'},
+  same:{tr:'Aynı resimler',en:'Same pictures',de:'Gleiche Bilder',nl:'Dezelfde plaatjes',ar:'صور متطابقة'},
+  word:{tr:'Resim ↔ İsim',en:'Picture ↔ Word',de:'Bild ↔ Wort',nl:'Plaatje ↔ Woord',ar:'صورة ↔ كلمة'},
+  english:{tr:'Resim ↔ İngilizce',en:'Picture ↔ English',de:'Bild ↔ Englisch',nl:'Plaatje ↔ Engels',ar:'صورة ↔ إنجليزي'},
+  count:{tr:'Sayı ↔ Nesne',en:'Number ↔ Objects',de:'Zahl ↔ Dinge',nl:'Getal ↔ Dingen',ar:'رقم ↔ أشياء'},
+  color:{tr:'Renk ↔ Nesne',en:'Color ↔ Object',de:'Farbe ↔ Ding',nl:'Kleur ↔ Ding',ar:'لون ↔ شيء'},
+  sound:{tr:'Hayvan ↔ Ses',en:'Animal ↔ Sound',de:'Tier ↔ Laut',nl:'Dier ↔ Geluid',ar:'حيوان ↔ صوت'},
+  easy:{tr:'Kolay',en:'Easy',de:'Leicht',nl:'Makkelijk',ar:'سهل'},
+  mid:{tr:'Orta',en:'Medium',de:'Mittel',nl:'Gemiddeld',ar:'متوسط'},
+  hard:{tr:'Zor',en:'Hard',de:'Schwer',nl:'Moeilijk',ar:'صعب'},
+  pairs:{tr:'{n} çift',en:'{n} pairs',de:'{n} Paare',nl:'{n} paren',ar:'{n} أزواج'},
+  best:{tr:'En iyi: {m} hamle',en:'Best: {m} moves',de:'Bestwert: {m} Züge',nl:'Beste: {m} zetten',ar:'الأفضل: {m} محاولات'},
+  record:{tr:'Yeni rekor! 🎉',en:'New record! 🎉',de:'Neuer Rekord! 🎉',nl:'Nieuw record! 🎉',ar:'رقم قياسي جديد! 🎉'}
+};
+function mt(k, vars){ let s = (MUI[k] && (MUI[k][currentLang]||MUI[k].en)) || k; if(vars) Object.keys(vars).forEach(v=>{ s = s.split('{'+v+'}').join(vars[v]); }); return s; }
+const MATCH_LEVELS = [{id:'easy', pairs:3, cols:3, icon:'🙂'}, {id:'mid', pairs:6, cols:4, icon:'😎'}, {id:'hard', pairs:8, cols:4, icon:'🧠', premium:true}];
+const COLOR_OBJ = [['🔴','🍓'],['🟠','🥕'],['🟡','🍌'],['🟢','🐸'],['🔵','🐳'],['🟣','🍇'],['⚪','☁️'],['⚫','🎩'],['🟤','🍫'],['🩷','🌸']];
+const COUNT_EMO = ['🍎','⭐','🐥','🎈','🍓','🦋'];
+const MODE_ICON = {same:'🖼️🖼️', word:'🐶🔤', english:'🐶 Dog', count:'3 🍎🍎🍎', color:'🟡🍌', sound:'🐶🔊'};
+
+function matchModesFor(sec){
+  const m = ['same','word'];
+  if(sec!=='english' && currentLang!=='en') m.push('english');
+  if(sec==='numbers') m.push('count');
+  if(sec==='colors') m.push('color');
+  if(sec==='animals') m.push('sound');
+  return m;
+}
+/* Bir eşleştirme çifti: a ve b kartlarının yüzü + okunacak sözler */
+function matchPairs(sec, mode){
+  if(sec==='english'){
+    return EN_WORDS.map(([e,w])=> mode==='word'
+      ? {a:{k:'emoji',v:e,say:w,en:true}, b:{k:'text',v:w,say:w,en:true}, label:e+' '+w}
+      : {a:{k:'emoji',v:e,say:w,en:true}, b:{k:'emoji',v:e,say:w,en:true}, label:e+' '+w});
+  }
+  if(mode==='count'){
+    return [1,2,3,4,5,6,7,8].map(n=>{ const e = pick(COUNT_EMO); const nm = MATCH_DATA.numbers[n-1] ? nameOf(MATCH_DATA.numbers[n-1][1]) : String(n);
+      return {a:{k:'num',v:String(n),say:nm}, b:{k:'many',v:new Array(n).fill(e).join(''),say:nm}, label:n+' '+e}; });
+  }
+  if(mode==='color'){
+    return COLOR_OBJ.map(([c,o])=>{ const it = MATCH_DATA.colors.find(x=>x[0]===c); const nm = it?nameOf(it[1]):'';
+      return {a:{k:'emoji',v:c,say:nm}, b:{k:'emoji',v:o,say:nm}, label:c+' '+o+' '+nm}; });
+  }
+  if(mode==='sound'){
+    const seenS = new Set(); const out = [];
+    ANIMAL_FACTS.forEach(a=>{ if(!a[2]) return; const s = nameOf(a[2]); if(seenS.has(s)) return; seenS.add(s);
+      out.push({a:{k:'emoji',v:a[0],say:nameOf(a[1])}, b:{k:'text',v:s,say:s}, label:a[0]+' '+s}); });
+    return out;
+  }
+  return MATCH_DATA[sec].map(([e,n])=>{
+    const nm = nameOf(n);
+    if(mode==='word') return {a:{k:'emoji',v:e,say:nm}, b:{k:'text',v:nm,say:nm}, label:e+' '+nm};
+    if(mode==='english') return {a:{k:'emoji',v:e,say:nm}, b:{k:'text',v:n.en,say:n.en,en:true}, label:e+' '+n.en};
+    return {a:{k:'emoji',v:e,say:nm}, b:{k:'emoji',v:e,say:nm}, label:e+' '+nm};
+  });
+}
+function matchBestLoad(){ try{ return JSON.parse(localStorage.getItem('hd_match_best')||'{}')||{}; }catch(e){ return {}; } }
+function matchBestSave(o){ try{ localStorage.setItem('hd_match_best', JSON.stringify(o)); }catch(e){} }
+function matchStars(moves, pairs){ return moves <= Math.ceil(pairs*1.5) ? 3 : moves <= Math.ceil(pairs*2.5) ? 2 : 1; }
+function starStr(n){ return '⭐'.repeat(n) + '☆'.repeat(3-n); }
+
 function renderMatchSectionPicker(){
   stage.innerHTML = `
     <div class="screen top">
@@ -2021,17 +2669,52 @@ function renderMatchSectionPicker(){
   }).join('');
   grid.querySelectorAll('.section-tile').forEach(el=> el.addEventListener('click', ()=>{
     if(el.dataset.locked==='1'){ renderPremium(renderMatchSectionPicker); return; }
-    startMatchGame(el.dataset.id);
+    renderMatchSetup(el.dataset.id);
   }));
 }
-function startMatchGame(sectionId){
-  const pairCount = store.premium ? 8 : 6;
-  const items = shuffle(getMatchItems(sectionId, currentLang)).slice(0,pairCount);
+function renderMatchSetup(sec, chosenMode){
+  const modes = matchModesFor(sec);
+  const mode = chosenMode && modes.includes(chosenMode) ? chosenMode : modes[0];
+  const s = secById(sec); const best = matchBestLoad();
+  stage.innerHTML = `
+    <div class="screen top">
+      ${topNav()}
+      <h2 style="margin-bottom:6px;">${s.icon} ${nameOf(s.name)}</h2>
+      <p class="mset-h">${mt('modeTitle')}</p>
+      <div class="mset-modes">${modes.map(m=>`<button class="mset-mode${m===mode?' on':''}" data-m="${m}"><span class="mi">${MODE_ICON[m]}</span><span>${mt(m)}</span></button>`).join('')}</div>
+      <p class="mset-h">${mt('levelTitle')}</p>
+      <div class="mset-levels">${MATCH_LEVELS.map(L=>{
+        const locked = L.premium && !store.premium; const b = best[sec+'|'+mode+'|'+L.id];
+        return `<button class="mset-level" data-l="${L.id}" data-locked="${locked?1:0}">
+          <span class="li">${L.icon}</span><span class="ln">${mt(L.id)} · ${mt('pairs',{n:L.pairs})}</span>
+          <span class="lb">${locked?'🔒 Premium':(b?starStr(b.stars)+' · '+mt('best',{m:b.moves}):'☆☆☆')}</span></button>`; }).join('')}</div>
+    </div>`;
+  wireBack(renderMatchSectionPicker);
+  stage.querySelectorAll('.mset-mode').forEach(el=> el.onclick = ()=> renderMatchSetup(sec, el.dataset.m));
+  stage.querySelectorAll('.mset-level').forEach(el=> el.onclick = ()=>{
+    if(el.dataset.locked==='1'){ renderPremium(()=>renderMatchSetup(sec, mode)); return; }
+    startMatchGame(sec, mode, el.dataset.l);
+  });
+}
+function startMatchGame(sectionId, mode, level){
+  const modes = matchModesFor(sectionId);
+  mode = mode && modes.includes(mode) ? mode : 'same';
+  let L = MATCH_LEVELS.find(x=>x.id===level) || (store.premium ? MATCH_LEVELS[2] : MATCH_LEVELS[1]);
+  if(L.premium && !store.premium) L = MATCH_LEVELS[1];
+  const pool = matchPairs(sectionId, mode);
+  const pairCount = Math.min(L.pairs, pool.length);
+  const chosen = shuffle(pool).slice(0, pairCount);
   let cards = [];
-  items.forEach((it,i)=>{ cards.push({pairId:i, emoji:it[0], name:it[1]}); cards.push({pairId:i, emoji:it[0], name:it[1]}); });
+  chosen.forEach((p,i)=>{ cards.push(Object.assign({pairId:i, label:p.label}, p.a)); cards.push(Object.assign({pairId:i, label:p.label}, p.b)); });
   cards = shuffle(cards).map((c,i)=>({...c, id:i, flipped:false, matched:false}));
-  match = { sectionId, cards, flippedIds:[], moves:0, matchedCount:0, total:pairCount, locked:false };
+  match = { sectionId, mode, level:L.id, cols:L.cols, cards, flippedIds:[], moves:0, matchedCount:0, total:pairCount, locked:false };
   renderMatchBoard();
+}
+function matchFace(c){
+  if(c.k==='text') return `<span class="mf-t">${escHTML(c.v)}</span>`;
+  if(c.k==='num') return `<span class="mf-n">${c.v}</span>`;
+  if(c.k==='many') return `<span class="mf-m">${c.v}</span>`;
+  return c.v;
 }
 function renderMatchBoard(){
   const sec = secById(match.sectionId);
@@ -2043,16 +2726,17 @@ function renderMatchBoard(){
         <div class="stat">${t('matchMoves')} <span id="movesTx">${match.moves}</span></div>
         <div class="stat">${t('matchMatched')} <span id="matchedTx">${match.matchedCount}/${match.total}</span></div>
       </div>
-      <div class="match-grid" id="matchGrid"></div>
+      <div class="match-grid" id="matchGrid" style="grid-template-columns:repeat(${match.cols},1fr);${match.cols===3?'max-width:360px;':''}"></div>
     </div>`;
-  wireBack(()=>{ match=null; renderMatchSectionPicker(); });
+  wireBack(()=>{ const s=match.sectionId, m=match.mode; match=null; renderMatchSetup(s, m); });
   const grid = document.getElementById('matchGrid');
   grid.innerHTML = match.cards.map(c=>`
     <div class="match-card ${c.matched?'matched':(c.flipped?'flipped':'')}" data-id="${c.id}">
-      ${(c.flipped||c.matched) ? c.emoji : '❓'}
+      ${(c.flipped||c.matched) ? matchFace(c) : '❓'}
     </div>`).join('');
   grid.querySelectorAll('.match-card').forEach(el=> el.addEventListener('click', onMatchCardClick));
 }
+function sayCard(c){ if(!c || !c.say) return; if(c.en) speakEnglish(c.say); else speak(c.say); }
 function onMatchCardClick(e){
   if(match.locked) return;
   const id = parseInt(e.currentTarget.dataset.id,10);
@@ -2060,6 +2744,7 @@ function onMatchCardClick(e){
   if(!card || card.flipped || card.matched) return;
   card.flipped = true; match.flippedIds.push(id);
   renderMatchBoard();
+  sayCard(card);
   if(match.flippedIds.length===2){
     match.locked = true; match.moves++;
     const [a,b] = match.flippedIds.map(fid=> match.cards.find(c=>c.id===fid));
@@ -2068,11 +2753,11 @@ function onMatchCardClick(e){
         a.matched=true; b.matched=true; match.matchedCount++;
         match.flippedIds=[]; match.locked=false;
         playDing(); burstConfetti(8);
-        showToast(t('matchToast',{emoji:a.emoji, name:a.name}));
-        if(match.matchedCount===match.total){ setTimeout(renderMatchEnd, 700); } else { renderMatchBoard(); }
-      }, 500);
+        showToast('✅ ' + a.label);
+        if(match.matchedCount===match.total){ setTimeout(renderMatchEnd, 900); } else { renderMatchBoard(); }
+      }, 600);
     }else{
-      setTimeout(()=>{ a.flipped=false; b.flipped=false; match.flippedIds=[]; match.locked=false; renderMatchBoard(); }, 900);
+      setTimeout(()=>{ a.flipped=false; b.flipped=false; match.flippedIds=[]; match.locked=false; renderMatchBoard(); }, 1100);
     }
   }
 }
@@ -2087,20 +2772,32 @@ function renderMatchEnd(){
 }
 function renderMatchEndScreen(){
   playApplause(); burstConfetti(24);
+  const key = match.sectionId+'|'+match.mode+'|'+match.level;
+  const stars = matchStars(match.moves, match.total);
+  const best = matchBestLoad(); const prev = best[key];
+  const isRecord = !prev || match.moves < prev.moves;
+  if(isRecord){ best[key] = {moves:match.moves, stars:Math.max(stars, prev?prev.stars:0)}; matchBestSave(best); }
+  else if(stars > prev.stars){ prev.stars = stars; matchBestSave(best); }
+  const shown = best[key];
   stage.innerHTML = `
     <div class="screen">
       <div class="end-card">
         <div class="big-emoji">🏆</div>
         <h2>${t('matchEndTitle')}</h2>
+        <div class="match-stars">${starStr(stars)}</div>
         <div class="score-line">${t('matchEndMoves')} <b>${match.moves}</b></div>
+        <div class="score-line" style="font-size:15px;">${isRecord && prev ? mt('record') : mt('best',{m:shown.moves})}</div>
         <div class="love-msg">${t('matchEndMsg')}</div>
         <div class="btn-stack">
           <button class="big-btn green" id="again">${t('playAgain')}</button>
+          <button class="ghost-btn" id="toSetup">${mt('levelTitle')}</button>
           <button class="ghost-btn" id="toHub">${t('toMainMenu')}</button>
         </div>
       </div>
     </div>`;
-  document.getElementById('again').onclick = ()=> afterGame(()=> startMatchGame(match.sectionId));
+  const s = match.sectionId, m = match.mode, l = match.level;
+  document.getElementById('again').onclick = ()=> afterGame(()=> startMatchGame(s, m, l));
+  document.getElementById('toSetup').onclick = ()=> afterGame(()=> renderMatchSetup(s, m));
   document.getElementById('toHub').onclick = ()=> afterGame(renderHub);
 }
 
