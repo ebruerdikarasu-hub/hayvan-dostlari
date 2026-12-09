@@ -210,6 +210,7 @@ html[dir="rtl"] .answer-btn{text-align:right;font-family:'Noto Sans Arabic',sans
 .mset-mode{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;color:var(--ink);background:var(--cream);border:3px solid transparent;border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 0 #EAD9B8;cursor:pointer;}
 .mset-mode .mi{font-size:22px;white-space:nowrap;}
 .mset-mode.on{border-color:var(--grass);background:#E9F7EA;}
+.mset-level.on{outline:3px solid var(--grass);background:#E9F7EA;}
 .mset-levels{display:flex;flex-direction:column;gap:8px;width:100%;max-width:480px;margin:0 auto;}
 .mset-modes{width:100%;}
 .mset-level{width:100%;}
@@ -593,25 +594,111 @@ function buildEnglishQuestion(pair){
 /* Speak an English word with an English voice (queued after the question). */
 /* Android uygulamasında (Capacitor) sesli okuma telefonun kendi motoruyla yapılır. */
 let ttsChain = Promise.resolve(), ttsGen = 0;
-function nativeSay(text, lang, rate, pitch, flush){
+/* ============================================================
+   SES AYARLARI — sıcak "anne" tonu + cihazdaki sesler arasından seçim
+============================================================ */
+const VOICE_PRESETS = {
+  warm:  {rate:0.82, pitch:1.0, icon:'🤱', name:{tr:'Sıcak anne sesi',en:'Warm mom voice',de:'Warme Mama-Stimme',nl:'Warme mamastem',ar:'صوت أم دافئ'}},
+  happy: {rate:0.9, pitch:1.12, icon:'😊', name:{tr:'Neşeli',en:'Cheerful',de:'Fröhlich',nl:'Vrolijk',ar:'مرح'}},
+  calm:  {rate:0.75, pitch:0.96, icon:'🌙', name:{tr:'Sakin ve yavaş',en:'Calm and slow',de:'Ruhig und langsam',nl:'Rustig en langzaam',ar:'هادئ وبطيء'}}
+};
+const VUI = {
+  title:{tr:'🗣️ Konuşma sesi',en:'🗣️ Speaking voice',de:'🗣️ Sprechstimme',nl:'🗣️ Spreekstem',ar:'🗣️ صوت الكلام'},
+  tone:{tr:'Ses tonu',en:'Tone',de:'Tonfall',nl:'Toon',ar:'نبرة الصوت'},
+  pick:{tr:'Ses seç (dokun, dinle)',en:'Choose a voice (tap to listen)',de:'Stimme wählen (antippen zum Anhören)',nl:'Kies een stem (tik om te luisteren)',ar:'اختر صوتًا (المس للاستماع)'},
+  voiceN:{tr:'Ses {n}',en:'Voice {n}',de:'Stimme {n}',nl:'Stem {n}',ar:'الصوت {n}'},
+  def:{tr:'Telefonun varsayılan sesi',en:'Phone default voice',de:'Standardstimme',nl:'Standaardstem',ar:'الصوت الافتراضي'},
+  none:{tr:'Bu cihazda başka ses bulunamadı. Telefon ayarlarından "Google Metin Okuma" uygulamasına ek Türkçe ses indirilebilir.',en:'No other voices found on this device. You can download more voices in your phone\'s text-to-speech settings.',de:'Keine weiteren Stimmen gefunden. Weitere Stimmen findest du in den Sprachausgabe-Einstellungen des Telefons.',nl:'Geen andere stemmen gevonden. Extra stemmen kun je downloaden in de tekst-naar-spraak-instellingen van je telefoon.',ar:'لم يتم العثور على أصوات أخرى. يمكنك تنزيل أصوات إضافية من إعدادات تحويل النص إلى كلام في الهاتف.'},
+  sample:{tr:'Merhaba! Ben Hayvan Dostları. Hadi birlikte öğrenelim!',en:'Hello! I am Animal Friends. Let\'s learn together!',de:'Hallo! Ich bin Tierfreunde. Lass uns zusammen lernen!',nl:'Hallo! Ik ben Dierenvrienden. Laten we samen leren!',ar:'مرحبًا! أنا أصدقاء الحيوانات. هيا نتعلم معًا!'},
+  done:{tr:'Tamam',en:'Done',de:'Fertig',nl:'Klaar',ar:'تم'},
+  natOn:{tr:'Doğal anne sesi (önerilen)',en:'Natural voice (recommended)',de:'Natürliche Stimme (empfohlen)',nl:'Natuurlijke stem (aanbevolen)',ar:'صوت طبيعي (موصى به)'},
+  natOff:{tr:'Telefonun okuma sesi',en:'Phone reading voice',de:'Vorlesestimme des Telefons',nl:'Voorleesstem van de telefoon',ar:'صوت قراءة الهاتف'}
+};
+function vt(k, vars){ let s = (VUI[k] && (VUI[k][currentLang]||VUI[k].en)) || k; if(vars) Object.keys(vars).forEach(v=>{ s=s.split('{'+v+'}').join(vars[v]); }); return s; }
+function voicePrefs(){ try{ const v = JSON.parse(localStorage.getItem('hd_voice')||'{}'); return (v && typeof v==='object') ? v : {}; }catch(e){ return {}; } }
+function voicePrefsSave(v){ try{ localStorage.setItem('hd_voice', JSON.stringify(v)); }catch(e){} }
+function voicePreset(){ return VOICE_PRESETS[voicePrefs().preset] || VOICE_PRESETS.warm; }
+/* seçilen ses dil bazında saklanır: {voices:{tr:'tr-tr-x-cfs-local', en:'...'}} */
+function voiceNameFor(langShort){ const v = voicePrefs(); return (v.voices && v.voices[langShort]) || ''; }
+let NATIVE_VOICES = null;   // cihazdaki ses listesi (Android)
+function loadNativeVoices(){
+  if(!IS_NATIVE) return Promise.resolve([]);
+  if(NATIVE_VOICES) return Promise.resolve(NATIVE_VOICES);
+  return nativeCall('TextToSpeech','getSupportedVoices').then(r=>{ NATIVE_VOICES = (r && r.voices) || []; return NATIVE_VOICES; }).catch(()=>{ NATIVE_VOICES = []; return []; });
+}
+function nativeVoiceIndex(langShort){
+  if(!NATIVE_VOICES) return undefined;
+  const nm = voiceNameFor(langShort);
+  if(nm){ const i = NATIVE_VOICES.findIndex(v=>(v.voiceURI||v.name)===nm); if(i>=0) return i; }
+  // seçim yoksa: kadın sesi olduğu bilinen/anlaşılan bir sesi tercih et (Google: cfs/efs, Samsung: ...f00, adında female/kadın)
+  const cand = NATIVE_VOICES.map((v,i)=>({n:String(v.voiceURI||v.name||'').toLowerCase(), l:String(v.lang||'').toLowerCase().replace('_','-'), i}))
+    .filter(v=>v.l.startsWith(langShort) && !/\bmale|erkek|mfm|-m\d\d|smtm/.test(v.n));
+  const fem = cand.find(v=>/female|kad[ıi]n|cfs|efs|smtf|f0\d/.test(v.n));
+  return fem ? fem.i : undefined;
+}
+function webVoiceFor(langShort){
+  try{
+    const nm = voiceNameFor(langShort); if(!nm) return null;
+    return window.speechSynthesis.getVoices().find(v=>(v.voiceURI||v.name)===nm) || null;
+  }catch(e){ return null; }
+}
+function langVoices(langShort){
+  if(IS_NATIVE) return (NATIVE_VOICES||[]).map((v,i)=>({id:v.voiceURI||v.name, lang:v.lang||'', i})).filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(langShort));
+  try{ return window.speechSynthesis.getVoices().map((v,i)=>({id:v.voiceURI||v.name, lang:v.lang||'', label:v.name, i})).filter(v=>v.lang.toLowerCase().startsWith(langShort)); }catch(e){ return []; }
+}
+function renderVoiceSettings(back){
+  const short = LANG_META[currentLang].speech.split('-')[0];
+  const draw = ()=>{
+    const prefs = voicePrefs(); const cur = voiceNameFor(short); const pkey = prefs.preset || 'warm';
+    const list = langVoices(short);
+    stage.innerHTML = `
+      <div class="screen top">
+        ${topNav()}
+        <h2 style="margin-bottom:6px;">${vt('title')}</h2>
+        ${(NAT.man && currentLang==='tr') ? `<div class="mset-levels" style="margin-bottom:6px;">
+          <button class="mset-level vn${natEnabled()?' on':''}" data-n="1"><span class="li">✨</span><span class="ln">${vt('natOn')}</span><span class="lb">${natEnabled()?'✅':''}</span></button>
+          <button class="mset-level vn${!natEnabled()?' on':''}" data-n="0"><span class="li">📱</span><span class="ln">${vt('natOff')}</span><span class="lb">${!natEnabled()?'✅':''}</span></button></div>` : ''}
+        <p class="mset-h">${vt('tone')}</p>
+        <div class="mset-levels">${Object.keys(VOICE_PRESETS).map(k=>{ const P=VOICE_PRESETS[k];
+          return `<button class="mset-level vp${k===pkey?' on':''}" data-p="${k}"><span class="li">${P.icon}</span><span class="ln">${nameOf(P.name)}</span><span class="lb">${k===pkey?'✅':''}</span></button>`; }).join('')}</div>
+        <p class="mset-h">${vt('pick')}</p>
+        <div class="mset-modes">
+          <button class="mset-mode vv${!cur?' on':''}" data-v=""><span class="mi">📱</span><span>${vt('def')}</span></button>
+          ${list.map((v,n)=>`<button class="mset-mode vv${cur===v.id?' on':''}" data-v="${escHTML(v.id)}"><span class="mi">🗣️</span><span>${vt('voiceN',{n:n+1})}</span></button>`).join('')}
+        </div>
+        ${list.length<=1?`<p style="color:var(--ink-soft);font-size:13px;line-height:1.5;max-width:420px;margin:10px auto 0;text-align:center;">${vt('none')}</p>`:''}
+        <div class="btn-stack" style="margin-top:14px;"><button class="big-btn green" id="vDone">${vt('done')}</button></div>
+      </div>`;
+    wireBack(back || renderHub);
+    stage.querySelectorAll('.vn').forEach(el=> el.onclick = ()=>{ const v=voicePrefs(); v.natural = el.dataset.n==='1'; voicePrefsSave(v); draw(); speak(vt('sample')); });
+    stage.querySelectorAll('.vp').forEach(el=> el.onclick = ()=>{ const v=voicePrefs(); v.preset=el.dataset.p; voicePrefsSave(v); draw(); speak(vt('sample')); });
+    stage.querySelectorAll('.vv').forEach(el=> el.onclick = ()=>{ const v=voicePrefs(); v.voices=v.voices||{}; if(el.dataset.v) v.voices[short]=el.dataset.v; else delete v.voices[short]; voicePrefsSave(v); draw(); speak(vt('sample')); });
+    document.getElementById('vDone').onclick = back || renderHub;
+  };
+  if(IS_NATIVE) loadNativeVoices().then(draw); else { draw(); try{ window.speechSynthesis.onvoiceschanged = ()=>{ if(document.querySelector('.vv')) draw(); }; }catch(e){} }
+}
+
+function nativeSay(text, lang, rate, pitch, flush, voiceIdx){
   if(flush){ ttsGen++; ttsChain = nativeCall('TextToSpeech','stop').catch(()=>{}); }
   const g = ttsGen;
   ttsChain = ttsChain.then(()=>{
     if(g!==ttsGen) return;
     MUSIC.duck(true);
     const langs = [lang].concat(lang==='en-US' ? ['en-GB','en-AU','en'] : (lang.indexOf('-')>0 ? [lang.split('-')[0]] : []));
-    const tryLang = i => nativeCall('TextToSpeech','speak',{ text, lang: langs[i], rate, pitch, volume:1.0, category:'ambient' })
+    const tryLang = i => nativeCall('TextToSpeech','speak',Object.assign({ text, lang: langs[i], rate, pitch, volume:1.0, category:'ambient' }, (i===0 && voiceIdx!==undefined)?{voice:voiceIdx}:{}))
       .catch(e=>{ if(i+1<langs.length && /unsupported|not supported|desteklen/i.test(String((e&&e.message)||e))) return tryLang(i+1); });
     return tryLang(0);
   }).then(()=>{ if(g===ttsGen) MUSIC.duck(false); });
 }
 function speakEnglish(text){
   if(!store.soundOn) return;
-  if(IS_NATIVE){ if(text) nativeSay(text, 'en-US', 0.85, 1.2, false); return; }
+  if(currentLang==='tr' && natTry(text, 'en', false)) return;
+  const P = voicePreset();
+  if(IS_NATIVE){ if(!NATIVE_VOICES) loadNativeVoices(); if(text) nativeSay(text, 'en-US', Math.min(P.rate,0.88), P.pitch+0.05, false, nativeVoiceIndex('en')); return; }
   try{
     if(!('speechSynthesis' in window) || !text) return;
-    const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=0.85; u.pitch=1.2;
-    const vv = window.speechSynthesis.getVoices().find(v=>v.lang && v.lang.toLowerCase().startsWith('en'));
+    const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=Math.min(P.rate,0.88); u.pitch=P.pitch+0.05;
+    const vv = webVoiceFor('en') || window.speechSynthesis.getVoices().find(v=>v.lang && v.lang.toLowerCase().startsWith('en'));
     if(vv) u.voice=vv;
     u.onstart=()=>MUSIC.duck(true); u.onend=()=>MUSIC.duck(false); u.onerror=()=>MUSIC.duck(false);
     window.speechSynthesis.speak(u);
@@ -1155,31 +1242,31 @@ function ensureAudio(){ if(!audioCtx){ audioCtx = new (window.AudioContext||wind
    (no audio files, no licence needed). Ducks while a question is spoken.
 ============================================================ */
 const MUSIC = (function(){
-  const BPM = 112, STEP = 60 / BPM / 2;            // eighth notes
+  const BPM = 84, STEP = 60 / BPM / 2;             // yavaş, ninni gibi sekizlikler
   const N = n => 440 * Math.pow(2, (n - 69) / 12);  // MIDI -> Hz
-  // cheerful 8-bar tune in C major (0 = rest)
-  const MEL = [72,0,76,79, 81,79,76,0,  74,0,77,81, 79,77,74,0,  72,74,76,77, 79,0,81,79,  77,76,74,76, 72,0,0,0,
-               76,0,79,84, 83,81,79,0,  77,0,81,84, 83,81,77,0,  79,81,79,77, 76,74,76,79, 74,0,79,0, 72,0,0,0];
-  const BASS = [48,55,52,55, 53,57,50,55, 48,55,52,55, 53,55,48,48];   // one per half bar
+  // yumuşak, alçak perdeden (C4-C5) sakin bir melodi — tiz notalar ve "tık" sesi yok
+  const MEL = [60,0,64,0, 67,0,64,0, 65,0,69,0, 67,0,0,0,  64,0,67,0, 72,0,71,0, 69,0,67,0, 64,0,0,0,
+               62,0,65,0, 69,0,67,0, 65,0,64,0, 62,0,0,0,  60,0,64,0, 67,0,65,0, 64,0,62,0, 60,0,0,0];
+  const BASS = [48,48,53,48, 48,52,53,48, 50,50,53,53, 48,48,43,48];   // one per half bar
   let gain = null, timer = null, step = 0, nextT = 0, on = false, wanted = false;
   const store = {
     get(){ try{ const v = localStorage.getItem('hd_music'); return v === null ? true : v === '1'; }catch(e){ return true; } },
     set(v){ try{ localStorage.setItem('hd_music', v ? '1' : '0'); }catch(e){} }
   };
+  let filt = null;
   function tone(freq, t, dur, type, vol){
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = type; o.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.06);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(gain); o.start(t); o.stop(t + dur + 0.05);
+    o.connect(g); g.connect(filt || gain); o.start(t); o.stop(t + dur + 0.05);
   }
   function schedule(){
     while(nextT < audioCtx.currentTime + 0.25){
       const m = MEL[step % MEL.length];
-      if(m){ tone(N(m), nextT, STEP * 1.6, 'triangle', 0.22); tone(N(m + 12), nextT, STEP * 0.6, 'sine', 0.05); }
-      if(step % 4 === 0){ tone(N(BASS[(step / 4) % BASS.length]), nextT, STEP * 3.4, 'sine', 0.20); }
-      if(step % 2 === 1){ tone(N(96), nextT, 0.04, 'square', 0.012); }   // soft tick
+      if(m){ tone(N(m), nextT, STEP * 2.4, 'sine', 0.16); tone(N(m), nextT, STEP * 1.2, 'triangle', 0.035); }
+      if(step % 4 === 0){ tone(N(BASS[(step / 4) % BASS.length]), nextT, STEP * 3.8, 'sine', 0.13); }
       nextT += STEP; step++;
     }
   }
@@ -1189,7 +1276,8 @@ const MUSIC = (function(){
     try{
       ensureAudio();
       gain = audioCtx.createGain(); gain.gain.value = 0.0001; gain.connect(audioCtx.destination);
-      gain.gain.exponentialRampToValueAtTime(0.45, audioCtx.currentTime + 1.2);
+      filt = audioCtx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 1400; filt.Q.value = 0.4; filt.connect(gain);
+      gain.gain.exponentialRampToValueAtTime(0.32, audioCtx.currentTime + 2.0);
       step = 0; nextT = audioCtx.currentTime + 0.1; on = true;
       timer = setInterval(schedule, 60); schedule();
     }catch(e){}
@@ -1198,7 +1286,7 @@ const MUSIC = (function(){
     on = false; if(timer){ clearInterval(timer); timer = null; }
     if(gain){ const g = gain; try{ g.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2); setTimeout(()=>{ try{ g.disconnect(); }catch(e){} }, 900); }catch(e){} gain = null; }
   }
-  function duck(down){ if(!gain) return; try{ gain.gain.setTargetAtTime(down ? 0.08 : 0.45, audioCtx.currentTime, 0.15); }catch(e){} }
+  function duck(down){ if(!gain) return; try{ gain.gain.setTargetAtTime(down ? 0.04 : 0.32, audioCtx.currentTime, 0.15); }catch(e){} }
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden) stop(); else if(wanted && store.get()) setTimeout(start, 300); });
   // Telefon kilitlenip açılınca ya da ses motoru uykuya geçince: ilk dokunuşta müziği geri getir
   document.addEventListener('pointerdown', ()=>{
@@ -1255,11 +1343,97 @@ function playDing(){
   osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now+0.4);
 }
 const EMOJI_RE = /[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}\u{2022}]/gu;
+/* ============================================================
+   DOĞAL SES — önceden kaydedilmiş yapay zekâ kadın sesi (ses/manifest.json + ses/*.bin)
+   Kayıt yoksa ya da bulunamazsa telefonun kendi okuma motoruna döner.
+============================================================ */
+const NAT = { man:null, loading:null, bufs:{}, urls:new Map(), gen:0, cur:null, chain:Promise.resolve() };
+function natKey(s, lang){
+  const n = String(s||'').replace(EMOJI_RE,'').replace(/\s+/g,' ').trim()
+    .toLocaleLowerCase(lang==='tr'?'tr':'en').replace(/[\s.!?;:,…]+$/,'');
+  let h = 0x811c9dc5; for(let i=0;i<n.length;i++){ h ^= n.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return ('0000000'+h.toString(16)).slice(-8);
+}
+function natEnabled(){ const v = voicePrefs(); return v.natural !== false; }
+function natLoad(){
+  if(NAT.man || NAT.loading) return NAT.loading || Promise.resolve(NAT.man);
+  NAT.loading = fetch('ses/manifest.json', {cache:'no-cache'}).then(r=> r.ok ? r.json() : null).then(m=>{ NAT.man = m; return m; }).catch(()=>null);
+  return NAT.loading;
+}
+function natHas(text, lang){
+  const m = NAT.man; if(!m || !natEnabled()) return false;
+  const tbl = lang==='en' ? m.en : (currentLang==='tr' ? m.tr : null);
+  return !!(tbl && tbl[natKey(text, lang)]);
+}
+async function natClipUrl(key, lang){
+  const tbl = lang==='en' ? NAT.man.en : NAT.man.tr; const e = tbl[key]; if(!e) return null;
+  const ck = lang+key; if(NAT.urls.has(ck)) return NAT.urls.get(ck);
+  const [b, off, len] = e; const file = 'ses/' + NAT.man.files[b];
+  let bytes;
+  if(NAT.bufs[b]) bytes = NAT.bufs[b].slice(off, off+len);
+  else{
+    const r = await fetch(file, {headers:{Range:`bytes=${off}-${off+len-1}`}});
+    if(r.status===206) bytes = await r.arrayBuffer();
+    else if(r.ok){ const all = await r.arrayBuffer(); NAT.bufs[b] = all; bytes = all.slice(off, off+len); }
+    else return null;
+  }
+  const url = URL.createObjectURL(new Blob([bytes], {type: NAT.man.mime || 'audio/ogg'}));
+  NAT.urls.set(ck, url); return url;
+}
+function natPrefetch(texts, lang){
+  if(!NAT.man || !natEnabled()) return;
+  texts.forEach(t=> speechChunks(String(t||'').replace(EMOJI_RE,'').trim()).forEach(p=>{ const k = natKey(p, lang); const tbl = lang==='en'?NAT.man.en:NAT.man.tr; if(tbl && tbl[k]) natClipUrl(k, lang).catch(()=>{}); }));
+}
+function natStop(){ NAT.gen++; if(NAT.cur){ try{ NAT.cur.pause(); }catch(e){} NAT.cur = null; } NAT.chain = Promise.resolve(); }
+/* parçaları sırayla çalar; flush=true ise önceki konuşmayı keser */
+function natSay(parts, lang, flush){
+  if(flush){ natStop(); if(IS_NATIVE){ ttsGen++; nativeCall('TextToSpeech','stop').catch(()=>{}); } else { try{ window.speechSynthesis.cancel(); }catch(e){} } }
+  const g = NAT.gen;
+  const P = voicePreset();
+  NAT.chain = NAT.chain.then(async ()=>{
+    for(const p of parts){
+      if(g!==NAT.gen) return;
+      const url = await natClipUrl(natKey(p, lang), lang).catch(()=>null);
+      if(!url || g!==NAT.gen) continue;
+      await new Promise(res=>{
+        const a = new Audio(url); NAT.cur = a;
+        a.playbackRate = Math.max(0.8, Math.min(1.1, P.rate/0.82));   // ton ayarı: hız seçimine göre hafif değişir
+        try{ a.preservesPitch = true; }catch(e){}
+        MUSIC.duck(true);
+        a.onended = a.onerror = ()=>{ res(); };
+        const pr = a.play(); if(pr && pr.catch) pr.catch(()=>res());
+        setTimeout(res, 15000);
+      });
+    }
+    if(g===NAT.gen){ NAT.cur = null; MUSIC.duck(false); }
+  });
+}
+/* speak/speakEnglish içinden çağrılır: doğal ses varsa çalar ve true döner */
+function natTry(text, lang, flush){
+  if(!NAT.man || !natEnabled()) return false;
+  if(lang!=='en' && currentLang!=='tr') return false;
+  const c = String(text||'').replace(EMOJI_RE,'').replace(/\s+/g,' ').trim(); if(!c) return false;
+  const parts = lang==='en' ? [c] : speechChunks(c);
+  if(!parts.every(p=>natHas(p, lang))) return false;
+  natSay(parts, lang, flush);
+  return true;
+}
+natLoad();
+
+/* Uzun cümleleri noktalama yerlerinden böl: her parça ayrı okunur, aralarda net bir duraklama olur */
+function speechChunks(text){
+  const parts = String(text).split(/(?<=[.!?;:])\s+/).map(x=>x.trim()).filter(Boolean);
+  return parts.length ? parts : [String(text)];
+}
 function speak(text){
   if(!store.soundOn) return;
+  if(natTry(text, 'tr', true)) return;
+  natStop();
   if(IS_NATIVE){
     const c = String(text||'').replace(EMOJI_RE,'').replace(/\s+/g,' ').trim();
-    if(c) nativeSay(c, LANG_META[currentLang].speech, 0.95, 1.25, true);
+    const P = voicePreset(); if(!NATIVE_VOICES) loadNativeVoices();
+    const vi = nativeVoiceIndex(LANG_META[currentLang].speech.split('-')[0]);
+    if(c) speechChunks(c).forEach((part,k)=> nativeSay(part, LANG_META[currentLang].speech, P.rate, P.pitch, k===0, vi));
     return;
   }
   try{
@@ -1267,12 +1441,13 @@ function speak(text){
     const clean = text.replace(EMOJI_RE,'').replace(/\s+/g,' ').trim();
     if(!clean) return;
     window.speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(clean); u.lang=LANG_META[currentLang].speech; u.rate=0.95; u.pitch=1.25;
+    const P = voicePreset();
+    const u=new SpeechSynthesisUtterance(clean); u.lang=LANG_META[currentLang].speech; u.rate=P.rate; u.pitch=P.pitch;
     const voices=window.speechSynthesis.getVoices();
     const short = LANG_META[currentLang].speech.split('-')[0];
     const langVoices = voices.filter(v=>v.lang && v.lang.toLowerCase().startsWith(short));
     const femaleHints = ['female','kadın','woman','yelda','filiz','zira','seyfi','samantha','victoria','susan','karen','zira','emel'];
-    const vv = langVoices.find(v => femaleHints.some(h => v.name.toLowerCase().includes(h)))
+    const vv = webVoiceFor(short) || langVoices.find(v => femaleHints.some(h => v.name.toLowerCase().includes(h)))
       || langVoices.find(v => !/male|erkek|man\b/i.test(v.name))
       || langVoices[0];
     if(vv) u.voice=vv;
@@ -1907,6 +2082,7 @@ function renderHub(){
         <div style="display:flex;align-items:center;gap:8px;">
           <button class="badge" id="musicToggle" style="border:none;cursor:pointer;${MUSIC.enabled?'':'opacity:.45;'}" aria-label="Müzik">🎵</button>
           <button class="badge" id="soundToggle" style="border:none;cursor:pointer;">${store.soundOn?'🔊':'🔇'}</button>
+          <button class="badge" id="voiceBtn" style="border:none;cursor:pointer;" aria-label="Ses">🗣️</button>
           <div class="badge ${prem?'premium-badge':''}">${prem?t('premiumOn'):t('premiumOff')}</div>
         </div>
       </div>
@@ -1935,6 +2111,7 @@ function renderHub(){
     </div>`;
   wireLangRow(renderHub);
   document.getElementById('soundToggle').onclick = ()=>{ store.soundOn = !store.soundOn; renderHub(); };
+  document.getElementById('voiceBtn').onclick = ()=> renderVoiceSettings(renderHub);
   document.getElementById('editProf').onclick = renderProfileEdit;
   document.getElementById('musicToggle').onclick = ()=>{ ensureAudio(); MUSIC.toggle(); renderHub(); };
   wireBack(()=>{ MUSIC.stop(); renderIntro(); });
@@ -2322,6 +2499,7 @@ function renderQuizQuestion(){
   document.getElementById('speakBtn').addEventListener('click', ()=>{ speak(item.q); if(item.sayEn) speakEnglish(item.sayEn); });
   stage.querySelectorAll('.answer-btn').forEach(btn=> btn.addEventListener('click', onQuizAnswer));
   speak(item.q); if(item.sayEn) speakEnglish(item.sayEn);
+  if(item.enAnswers) natPrefetch(item.answers.map(a=>a.t), 'en'); else natPrefetch(item.answers.map(a=>a.say||a.t), 'tr');
 }
 function onQuizAnswer(e){
   if(quiz.locked) return; quiz.locked = true;
@@ -2339,8 +2517,10 @@ function onQuizAnswer(e){
     quiz.correct++;
     if(profile){ ensureProfileShape(profile); profile.stats.correct++; profile.stats.sections[quiz.sectionId]=true; checkBadges(); }
     playApplause(); burstConfetti();
-    const msg = nameOf(pick(PRAISE)); feedback.textContent = msg; feedback.className='feedback show good'; speak(msg);
-    if(item.enAnswers) speakEnglish(chosen.t);
+    const msg = nameOf(pick(PRAISE)); feedback.textContent = msg; feedback.className='feedback show good';
+    const ansTxt = chosen.say || chosen.t;
+    if(item.enAnswers || item.sayEn){ speak(msg); if(item.enAnswers) speakEnglish(chosen.t); }
+    else speak(ansTxt && !/^\d+$/.test(ansTxt) && ansTxt.length < 40 ? msg + ' ' + ansTxt + '.' : msg);
   }else{
     playGentle();
     const correctAns = item.answers.find(a=>a.c);
@@ -2362,7 +2542,7 @@ function onQuizAnswer(e){
     }
     else{ renderQuizQuestion(); }
     showBadgeToastQueue();
-  }, 2000);
+  }, 2700);
 }
 
 /* ============================================================
