@@ -367,7 +367,7 @@ const STRINGS = {
   premiumOffBtn:{tr:'👑 Premium\'a Geç',en:'👑 Upgrade to Premium',de:'👑 Premium holen',nl:'👑 Upgrade naar Premium',ar:'👑 الترقية إلى المميز'},
 
   webPremiumSoon:{tr:'📱 Tüm 11 bölüm ve 5 dil çok yakında Google Play\'deki Hayvan Dostları uygulamasında! Şimdilik ücretsiz bölümlerle oynayabilirsin.',en:'📱 All 11 sections and 5 languages are coming soon in the Animal Friends app on Google Play! For now, enjoy the free sections.',de:'📱 Alle 11 Bereiche und 5 Sprachen gibt es bald in der Tierfreunde-App auf Google Play! Bis dahin kannst du die kostenlosen Bereiche spielen.',nl:'📱 Alle 11 onderdelen en 5 talen komen binnenkort in de Dierenvrienden-app op Google Play! Speel tot die tijd de gratis onderdelen.',ar:'📱 جميع الأقسام الـ11 واللغات الخمس قريبًا في تطبيق أصدقاء الحيوانات على Google Play! العب الأقسام المجانية الآن.'},
-  webPremiumPlay:{tr:'📱 Tüm 11 bölüm ve 5 dil için Hayvan Dostları uygulamasını Google Play\'den indir. Premium tek seferlik ödemedir.',en:'📱 Get the Animal Friends app on Google Play for all 11 sections and 5 languages. Premium is a one-time purchase.',de:'📱 Hol dir die Tierfreunde-App auf Google Play für alle 11 Bereiche und 5 Sprachen. Premium ist ein Einmalkauf.',nl:'📱 Download de Dierenvrienden-app op Google Play voor alle 11 onderdelen en 5 talen. Premium is een eenmalige aankoop.',ar:'📱 حمّل تطبيق أصدقاء الحيوانات من Google Play لجميع الأقسام الـ11 واللغات الخمس. الباقة المميزة دفعة واحدة.'},
+  webPremiumPlay:{tr:'📱 Tüm 11 bölüm ve 5 dil için Hayvan Dostları uygulamasını Google Play\'den indir. Premium aylık aboneliktir, istediğin zaman iptal edilir.',en:'📱 Get the Animal Friends app on Google Play for all 11 sections and 5 languages. Premium is a monthly subscription you can cancel anytime.',de:'📱 Hol dir die Tierfreunde-App auf Google Play für alle 11 Bereiche und 5 Sprachen. Premium ist ein Monatsabo, jederzeit kündbar.',nl:'📱 Download de Dierenvrienden-app op Google Play voor alle 11 onderdelen en 5 talen. Premium is een maandabonnement, altijd opzegbaar.',ar:'📱 حمّل تطبيق أصدقاء الحيوانات من Google Play لجميع الأقسام الـ11 واللغات الخمس. الباقة المميزة اشتراك شهري يمكن إلغاؤه في أي وقت.'},
   webPremiumBtn:{tr:'▶️ Google Play\'de aç',en:'▶️ Open Google Play',de:'▶️ Google Play öffnen',nl:'▶️ Open Google Play',ar:'▶️ افتح Google Play'},
   profTitle:{tr:'Adını ve hayvanını seç',en:'Pick your name and animal',de:'Wähle deinen Namen und dein Tier',nl:'Kies je naam en je dier',ar:'اختر اسمك وحيوانك'},
   profNamePh:{tr:'Adın (isteğe bağlı)',en:'Your name (optional)',de:'Dein Name (optional)',nl:'Je naam (optioneel)',ar:'اسمك (اختياري)'},
@@ -934,7 +934,11 @@ const AD_EVERY_DEFAULT = 5;
 const FREE_LANGS = ['tr'];
 /* ---- Google Play Billing for Trusted Web Activity (Digital Goods API + Payment Request API) ----
    Works only inside the Play Store build (verified TWA). In a normal browser it falls back gracefully. */
-const PREMIUM_SKU = 'premium_unlock';
+const PREMIUM_SKU = 'premium_unlock';      // eski tek seferlik ürün (alanların Premium'u açık kalır, yeni satış yok)
+/* Aylık abonelik (Play Console → Abonelikler): ürün kimliği + temel plan kimliği */
+const SUB_SKU = 'premium_aylik';
+const SUB_PLAN = 'aylik';
+const PLAY_PKG = 'com.ebruerdikarasu.hayvandostlariapp';
 const BILLING_METHOD = 'https://play.google.com/billing';
 async function getBillingService(){
   try{
@@ -948,7 +952,7 @@ function loadBilling(){
   BILLING.loading = (async()=>{
     if(IS_NATIVE){
       try{
-        const r = await nativeCall('NativePurchases','getProduct',{ productIdentifier: PREMIUM_SKU, productType: 'inapp' });
+        const r = await nativeCall('NativePurchases','getProduct',{ productIdentifier: SUB_SKU, productType: 'subs' });
         const pr = r && r.product;
         if(pr){ BILLING.service = 'native'; BILLING.details = { price:{ currency: pr.currencyCode || 'TRY', value: String(pr.price||'') }, priceString: pr.priceString || '' }; BILLING.reason=''; }
         else { BILLING.service = 'native'; BILLING.reason = 'no-product'; }
@@ -974,7 +978,7 @@ function premiumPriceText(){
 function purchasePremium(onResult){
   if(IS_NATIVE){
     if(!BILLING.details){ onResult(false, BILLING.reason||'no-product'); return; }
-    nativeCall('NativePurchases','purchaseProduct',{ productIdentifier: PREMIUM_SKU, productType: 'inapp', quantity: 1 })
+    nativeCall('NativePurchases','purchaseProduct',{ productIdentifier: SUB_SKU, planIdentifier: SUB_PLAN, productType: 'subs', quantity: 1 })
       .then(res=>{
         const st = res && res.purchaseState;
         if(st && String(st).toUpperCase().indexOf('PENDING')>=0 || st==='2'){ onResult(false, 'pending'); return; }
@@ -1013,12 +1017,19 @@ function purchasePremium(onResult){
 /* Restores Premium after reinstall / cleared data, if the purchase exists on this Google account. */
 async function restorePremiumFromPlay(){
   if(IS_NATIVE){
-    try{
-      const r = await nativeCall('NativePurchases','getPurchases',{ productType: 'inapp' });
-      const list = (r && r.purchases) || [];
-      const owned = list.some(p=>p.productIdentifier===PREMIUM_SKU && (String(p.purchaseState).toUpperCase()==='PURCHASED' || String(p.purchaseState)==='1'));
-      if(owned && !store.premium){ store.premium = true; if(document.getElementById('tileSections')) renderHub(); }
-    }catch(e){}
+    /* Aktif abonelik ya da eski tek seferlik alım varsa Premium açık; abonelik bitmiş/iptal edilmişse kapanır.
+       İnternet yoksa ya da Play cevap vermezse hiçbir şeyi değiştirmeyiz. */
+    const isOk = p => { const st = String(p.purchaseState).toUpperCase(); return st==='PURCHASED' || st==='1'; };
+    let subs, inapp;
+    try{ const r = await nativeCall('NativePurchases','getPurchases',{ productType: 'subs' }); subs = (r && r.purchases) || []; }catch(e){ return; }
+    try{ const r = await nativeCall('NativePurchases','getPurchases',{ productType: 'inapp' }); inapp = (r && r.purchases) || []; }catch(e){ return; }
+    const hasSub = subs.some(p=>p.productIdentifier===SUB_SKU && isOk(p) && p.isActive!==false);
+    const hasLegacy = inapp.some(p=>p.productIdentifier===PREMIUM_SKU && isOk(p));
+    const should = hasSub || hasLegacy;
+    if(should !== store.premium){
+      store.premium = should;
+      if(document.getElementById('tileSections') || document.getElementById('secGrid')) (document.getElementById('secGrid') ? renderSectionGrid() : renderHub());
+    }
     return;
   }
   try{
@@ -1614,7 +1625,7 @@ function renderPremiumPay(returnFn){
       <div class="card">
         <div style="font-size:48px;margin-bottom:8px;">👑</div>
         <h2 style="color:#8A5A00;margin-bottom:10px;">${t('premiumScreenTitle')}</h2>
-        <p style="color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">Tek seferlik ödeme${pt?' · <b>'+pt+'</b>':''}. Abonelik yoktur.</p>
+        <p style="color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">Aylık abonelik${pt?' · <b>'+pt+' / ay</b>':''}.<br>Her ay otomatik yenilenir. İstediğin zaman Google Play → Ödemeler ve abonelikler bölümünden iptal edebilirsin; iptal edince dönem sonuna kadar Premium açık kalır.</p>
         <button class="big-btn purple" id="payNow">💳 Google Play ile öde</button>
         <p id="premMsg" style="color:var(--coral-dark);font-weight:700;min-height:20px;margin-top:12px;"></p>
       </div>
@@ -1646,7 +1657,7 @@ function renderPremium(returnFn){
         <p style="color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">${t('premiumScreenBody')}</p>
         <p id="premMsg" style="color:var(--coral-dark);font-weight:700;min-height:20px;"></p>
         ${prem
-          ? `<div class="badge premium-badge" style="display:block;margin-bottom:10px;">${t('premiumOn')} ✅</div>${TESTER_FREE_PREMIUM?`<p style="color:var(--ink-soft);margin-top:8px;">${t('testerPremiumNote')}</p>`:''}`
+          ? `<div class="badge premium-badge" style="display:block;margin-bottom:10px;">${t('premiumOn')} ✅</div>${IS_NATIVE?`<button class="ghost-btn" id="manageSub" style="margin-top:6px;">⚙️ Aboneliği yönet</button>`:''}${TESTER_FREE_PREMIUM?`<p style="color:var(--ink-soft);margin-top:8px;">${t('testerPremiumNote')}</p>`:''}`
           : (IS_TWA
               ? (PURCHASE_READY ? `<button class="big-btn purple" id="buyPrem">${t('premiumOffBtn')}</button>`
                                 : `<div class="badge premium-badge" style="display:inline-block;font-size:16px;padding:10px 18px;">${t('premiumSoon')}</div><p style="color:var(--ink-soft);margin-top:10px;line-height:1.5;">${t('premiumSoonNote')}</p>`)
@@ -1660,7 +1671,7 @@ function renderPremium(returnFn){
     const msg = document.getElementById('premMsg');
     loadBilling().then(()=>{
       const pt = premiumPriceText();
-      if(pt && document.body.contains(buyBtn)) buyBtn.textContent = t('premiumOffBtn') + ' · ' + pt;
+      if(pt && document.body.contains(buyBtn)) buyBtn.textContent = t('premiumOffBtn') + ' · ' + pt + ' / ay';
       if(!BILLING.details && msg) msg.innerHTML = '<span style="font-size:12px;color:var(--ink-soft);font-weight:600;">Google Play ürünü şu an alınamadı. Biraz sonra tekrar dene. ('+escHTML(BILLING.reason||'?')+')</span>';
     });
     buyBtn.onclick = ()=>{
@@ -1670,6 +1681,8 @@ function renderPremium(returnFn){
       );
     };
   }
+  const manBtn = document.getElementById('manageSub');
+  if(manBtn) manBtn.onclick = ()=> renderParentalGate(()=>{ openExternal('https://play.google.com/store/account/subscriptions?sku='+SUB_SKU+'&package='+PLAY_PKG); renderPremium(returnFn); }, ()=> renderPremium(returnFn));
   const playBtn = document.getElementById('openPlay');
   if(playBtn) playBtn.onclick = ()=> renderParentalGate(()=>{ openExternal('https://play.google.com/store/apps/details?id=com.ebruerdikarasu.hayvandostlariapp'); renderPremium(returnFn); }, ()=> renderPremium(returnFn));
   const devBtn = document.getElementById('devTogglePrem');
@@ -2369,6 +2382,7 @@ document.documentElement.lang = currentLang;
 document.documentElement.dir = LANG_META[currentLang].dir;
 if('speechSynthesis' in window){ window.speechSynthesis.onvoiceschanged = ()=>{}; }
 restorePremiumFromPlay();
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') restorePremiumFromPlay(); });
 initNativeAds();
 stat('game_opens');
 /* Phone back key: go back inside the game instead of closing it */
