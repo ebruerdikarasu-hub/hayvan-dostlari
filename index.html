@@ -2605,7 +2605,7 @@ if(WEB_ADS){
 /* ---- AdMob (yalnızca yeni Android paketi): çocuklara yönelik, kişiselleştirilmemiş, mola sonrası geçiş reklamı ---- */
 const ADMOB_INTERSTITIAL = 'ca-app-pub-2053244207558258/7513291332';
 const ADMOB_TESTING = false;          // telefonda deneme yaparken true: Google'ın deneme reklamları gösterilir
-const AD_MIN_GAP_MS = 60000;           // iki reklam arasında en az 1 dakika (çocuk uygulaması: çok sık reklam Google kurallarına takılır)
+const AD_MIN_GAP_MS = 30000;           // iki reklam arasında en az 30 sn (5 soruluk molalarda hep çıksın; art arda reklamı önler)
 let admobReady = false, admobLoaded = false, admobLoading = false, lastAdAt = 0;
 async function initNativeAds(){
   if(!IS_NATIVE || store.premium) return;
