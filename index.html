@@ -1089,7 +1089,7 @@ function escHTML(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'
 
 /* Mola (reklam) sıklığı: kaç sorudan sonra. Premium kullanıcılar mola görmez. */
 const AD_EVERY = {};
-const AD_EVERY_DEFAULT = 10;   // etaplarda reklam her 10 soruda bir, etap sonunda
+const AD_EVERY_DEFAULT = 5;    // ücretsiz kullanıcıda 5 soruda bir mola/reklam (5. soru + etap sonu)
 const FREE_LANGS = ['tr'];
 /* ---- Google Play Billing for Trusted Web Activity (Digital Goods API + Payment Request API) ----
    Works only inside the Play Store build (verified TWA). In a normal browser it falls back gracefully. */
@@ -1187,6 +1187,7 @@ async function restorePremiumFromPlay(){
     const should = hasSub || hasLegacy;
     if(should !== store.premium){
       store.premium = should;
+      if(!should) initNativeAds();
       if(document.getElementById('tileSections') || document.getElementById('secGrid')) (document.getElementById('secGrid') ? renderSectionGrid() : renderHub());
     }
     return;
@@ -2069,7 +2070,35 @@ function sectionArt(id, size){ return SECTION_ART[id] ? artSvg(SECTION_ART[id], 
 function tileBg(s){ const g=TILE_GRAD[s.id]; return g ? `linear-gradient(160deg,${g[0]},${g[1]})` : s.color; }
 (function injectArtDefs(){ try{ if(!document.getElementById('hdArtDefs')){ const w=document.createElement('div'); w.id='hdArtDefs'; w.innerHTML=ART_DEFS; document.body.appendChild(w); } }catch(e){} })();
 
+/* ---- Eski uygulama sürümü (15, TWA) için güncelleme çağrısı ---- */
+const OLD_APP = IS_TWA && !IS_NATIVE;
+const UPD = {
+  banner:{tr:'🆕 Yeni sürüm hazır! Etaplar, yapboz ve çıkartmalar için güncelle.',en:'🆕 A new version is ready! Update for levels, puzzles and stickers.',de:'🆕 Neue Version! Aktualisiere für Level, Puzzles und Sticker.',nl:'🆕 Nieuwe versie! Werk bij voor levels, puzzels en stickers.',ar:'🆕 إصدار جديد! حدّث للحصول على المراحل والألغاز والملصقات.'},
+  btn:{tr:'Güncelle',en:'Update',de:'Aktualisieren',nl:'Bijwerken',ar:'تحديث'},
+  later:{tr:'Sonra',en:'Later',de:'Später',nl:'Later',ar:'لاحقًا'},
+  title:{tr:'Yeni sürüm hazır! 🎉',en:'A new version is ready! 🎉',de:'Neue Version verfügbar! 🎉',nl:'Nieuwe versie beschikbaar! 🎉',ar:'إصدار جديد متاح! 🎉'},
+  body:{tr:'Google Play\'den güncelle; yeni etaplar, yapboz, çıkartma albümü ve sesli hafıza oyunu seni bekliyor.',en:'Update on Google Play for new levels, puzzles, a sticker album and a talking memory game.',de:'Aktualisiere bei Google Play: neue Level, Puzzles, Stickeralbum und sprechendes Memory.',nl:'Werk bij via Google Play: nieuwe levels, puzzels, stickeralbum en pratend memory.',ar:'حدّث من Google Play للحصول على مراحل وألغاز وألبوم ملصقات ولعبة ذاكرة ناطقة.'}
+};
+function ut(k){ return UPD[k][currentLang] || UPD[k].en; }
+function goUpdate(back){
+  renderParentalGate(()=>{ try{ location.href = 'https://play.google.com/store/apps/details?id=com.ebruerdikarasu.hayvandostlariapp'; }catch(e){} back(); }, back);
+}
+function maybeUpdatePrompt(next){
+  if(!OLD_APP) return next();
+  let last = 0; try{ last = parseInt(localStorage.getItem('hd_upd_ask')||'0',10); }catch(e){}
+  if(Date.now() - last < 20*3600*1000) return next();
+  try{ localStorage.setItem('hd_upd_ask', String(Date.now())); }catch(e){}
+  stage.innerHTML = `<div class="screen"><div class="card" style="text-align:center;">
+      <div style="font-size:56px;">🦊✨</div><h2 style="margin:8px 0;">${ut('title')}</h2>
+      <p style="color:var(--ink-soft);line-height:1.6;margin-bottom:16px;">${ut('body')}</p>
+      <div class="btn-stack"><button class="big-btn green" id="updNow">${ut('btn')}</button><button class="ghost-btn" id="updLater">${ut('later')}</button></div>
+    </div></div>`;
+  document.getElementById('updNow').onclick = ()=> goUpdate(next);
+  document.getElementById('updLater').onclick = next;
+}
+let __updShown = false;
 function renderHub(){
+  if(OLD_APP && !__updShown){ __updShown = true; return maybeUpdatePrompt(renderHub); }
   const prem = store.premium;
   const greetAvatar = profile ? profile.avatar : '🐾';
   const greetName = profile ? profile.username : '';
@@ -2088,6 +2117,7 @@ function renderHub(){
       </div>
       <div class="hub-scene-wrap">${HUB_SCENE}</div>
       ${(REMOTE.announceOn && REMOTE.announce)?`<div class="premium-banner" style="background:linear-gradient(120deg,#D8F5FF,#AEE3FF);"><span style="color:#1E4E73;">📣 ${escHTML(REMOTE.announce)}</span></div>`:''}
+      ${OLD_APP?`<div class="premium-banner" style="background:linear-gradient(120deg,#DFF7E3,#B9EFC4);"><span style="color:#1F5F2A;">${ut('banner')}</span><button class="big-btn small green" id="goUpdate">${ut('btn')}</button></div>`:''}
       ${!prem?`<div class="premium-banner"><span>${t('premiumBannerText')}</span><button class="big-btn small" id="goPremium">${t('premiumBtn')}</button></div>`:''}
       <div class="mode-grid">
         <div class="mode-tile" id="tileSections">
@@ -2115,6 +2145,7 @@ function renderHub(){
   document.getElementById('editProf').onclick = renderProfileEdit;
   document.getElementById('musicToggle').onclick = ()=>{ ensureAudio(); MUSIC.toggle(); renderHub(); };
   wireBack(()=>{ MUSIC.stop(); renderIntro(); });
+  { const gu = document.getElementById('goUpdate'); if(gu) gu.onclick = ()=> goUpdate(renderHub); }
   MUSIC.resume();
   document.getElementById('tileSections').onclick = renderSectionGrid;
   document.getElementById('tileMatch').onclick = renderMatchSectionPicker;
@@ -2532,7 +2563,9 @@ function onQuizAnswer(e){
   setTimeout(()=>{
     if(!quiz) return;
     if(quiz.etap){
-      if(quiz.answered >= ETAP_LEN) finishEtap(); else renderQuizQuestion();
+      if(quiz.answered >= ETAP_LEN) finishEtap();
+      else if(!store.premium && quiz.answered % AD_EVERY_DEFAULT === 0) renderAdBreak(()=> renderQuizQuestion(), 'quiz');
+      else renderQuizQuestion();
       showBadgeToastQueue(); return;
     }
     const every = AD_EVERY[quiz.sectionId] || AD_EVERY_DEFAULT;
@@ -2572,7 +2605,7 @@ if(WEB_ADS){
 /* ---- AdMob (yalnızca yeni Android paketi): çocuklara yönelik, kişiselleştirilmemiş, mola sonrası geçiş reklamı ---- */
 const ADMOB_INTERSTITIAL = 'ca-app-pub-2053244207558258/7513291332';
 const ADMOB_TESTING = false;          // telefonda deneme yaparken true: Google'ın deneme reklamları gösterilir
-const AD_MIN_GAP_MS = 120000;          // iki reklam arasında en az 2 dakika
+const AD_MIN_GAP_MS = 60000;           // iki reklam arasında en az 1 dakika (çocuk uygulaması: çok sık reklam Google kurallarına takılır)
 let admobReady = false, admobLoaded = false, admobLoading = false, lastAdAt = 0;
 async function initNativeAds(){
   if(!IS_NATIVE || store.premium) return;
